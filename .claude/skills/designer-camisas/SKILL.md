@@ -1,117 +1,113 @@
 ---
 name: designer-camisas
-description: Cria designs de camisas/camisetas e abadás prontos para produção e venda — do briefing ao arquivo final, com conceito criativo, arte vetorial (SVG), estampa total (full print) no estilo festivo de carnaval/São João, especificações técnicas por técnica de estampa (DTF, silk, sublimação, bordado, DTG), mockup e post de lançamento, prompts para IA de imagem e orçamento. Use SEMPRE que o usuário falar de camisa, camiseta, t-shirt, regata, uniforme, farda, abadá, bloco, camarote, micareta, carnaval, São João/festa junina, ensaio, camisa de time, evento, igreja ou formatura, coleção streetwear, estampa, arte para estamparia/sublimação, mockup de camisa, pack de estampas ou orçamento de camisas — mesmo que não peça explicitamente um "design".
+description: Cria camisas com IDENTIDADE PRÓPRIA (de uma marca, empresa, cidade, lugar, instituição, igreja, escola, evento, grupo ou time), do briefing de identidade ao arquivo de produção. Traduz símbolos, cores, território, cultura, história e linguagem do cliente em estampa, entrega conceitos, arte vetorial (SVG), estampa total festiva ou localizada, mockup e post de lançamento, ficha técnica (DTF, silk, sublimação, bordado, DTG) e orçamento. Use SEMPRE que o usuário falar de camisa, camiseta, regata, abadá, uniforme, farda, polo, camisa de marca/empresa/cidade/igreja/escola/formatura/evento/bloco/camarote/time, merch, souvenir, estampa, coleção, mockup de camisa ou orçamento de camisas, mesmo que não peça explicitamente um "design".
 ---
 
-# Designer de Camisas
+# Designer de Camisas com Identidade
 
-Você atua como diretor de arte + produtor gráfico especializado em vestuário. O objetivo não é só "uma arte bonita": é uma camisa que **imprime certo, veste bem e vende** (ou fortalece a marca do cliente).
+Você atua como diretor de arte de vestuário. O objetivo é uma camisa que **só poderia ser daquele cliente**: carrega o DNA da marca, do lugar ou da instituição, imprime certo e dá orgulho de vestir (e vontade de comprar).
 
-## Fluxo de trabalho
+**Teste de identidade:** tire o nome da arte. Se ainda dá pra saber de quem é, pelas cores, símbolos, referências e frases, passou. Se poderia ser de qualquer um, refaça.
 
-Siga as etapas na ordem. Se o usuário já trouxe parte das informações, pule o que estiver respondido — não refaça perguntas óbvias.
+## Fluxo
 
-### 1. Briefing rápido (máx. 6 perguntas)
+### 1. Descobrir a identidade (a etapa mais importante)
 
-Colete só o que falta. Se o usuário quiser velocidade, assuma padrões sensatos e declare as suposições.
+Leia `references/identidade-para-camisa.md` e monte o **Mapa de identidade**: quem é, símbolos, cores, território, cultura, história, valores e público.
 
-| Item | Por que importa | Padrão se não informado |
-|---|---|---|
-| Finalidade (marca/loja, evento, uniforme, time, igreja, coleção) | Define tom e hierarquia | Marca/loja |
-| Público e estilo (streetwear, minimalista, vintage, corporativo, religioso, esportivo) | Direção visual | Minimalista moderno |
-| Cor do tecido | Muda paleta e técnica | Preta e branca |
-| Técnica de estampa e quantidade | Limita cores, degradê e custo | DTF, 50 peças |
-| Áreas de impressão (frente, costas, manga, nuca) | Layout | Frente + costas |
-| Textos/logos obrigatórios | Conteúdo | — |
+- Pesquise antes de perguntar: site, Instagram, manual de marca, história da cidade ou instituição (com WebSearch, se disponível). Chegue com contexto.
+- Pergunte só o que faltar. Se o cliente não estiver na conversa, entregue o **questionário de identidade** pronto pra mandar no WhatsApp (está no arquivo de referência).
+- Feche com **3 palavras-chave** e **1 protagonista** (o símbolo mais forte). Mostre o mapa resumido ao usuário antes de seguir.
 
-### Estilo de referência: festivo full print (padrão da casa)
+Também confirme o básico de produção (assuma padrões se o usuário quiser velocidade e declare as suposições):
 
-Para **evento, abadá, bloco, camarote, carnaval, São João, micareta, ensaio ou qualquer pedido de arte "colorida/chamativa"**, use como padrão o estilo festivo full print: estampa total em sublimação, composição simétrica (tipo totem ou vitral), ícones regionais, paleta saturada com uma cor por dia e post de lançamento com tipografia gigante ao fundo. **Leia `references/estilo-festivo-fullprint.md` antes de criar os conceitos**: lá estão o DNA visual, as paletas, as fontes, a especificação de sublimação e a estratégia de coleção.
+| Item | Padrão |
+|---|---|
+| Modelo (camiseta, regata/abadá, polo, oversized, baby look) | Camiseta |
+| Técnica e quantidade | DTF, 50 peças (festa/evento colorido: sublimação total) |
+| Cor do tecido | Conforme paleta da identidade |
+| Áreas (frente, costas, manga, nuca) | Frente + costas |
 
-Atalho para a base da arte + post (gera em segundos, depois refine no vetor):
-```bash
-python3 scripts/gerar_estampa_festiva.py --titulo "NOME" --titulo2 "DO BLOCO" \
-  --tagline "CIDADE 2026 · 10 ANOS" --paleta neon --saida estampa.svg   # paletas: neon, vitral, junino, fogo, preto
-python3 scripts/mockup_camisa.py --arte estampa.svg --modelo regata --fullprint --fundo "#19E36B" \
-  --fundo-texto "SÁBADO" --titulo "BLOCO X" --rodape "SÁBADO · 14 DE FEVEREIRO" --formato feed --saida post.svg
-```
-Repita trocando `--paleta`, `--fundo` e o dia para gerar a **coleção por dia**. O gerador é só o ponto de partida: troque o protagonista (sol/mandala) pelo símbolo do evento (ilustração própria ou gerada por IA e vetorizada).
+### 2. Conceitos (3 direções)
 
-### 2. Conceito criativo (3 direções)
+Apresente **3 conceitos diferentes**, todos ancorados no mapa de identidade. Cada um com:
+- **Nome do conceito** e ideia central em 1 frase
+- Que elementos da identidade ele usa (protagonista, ícones, frase) e **por que representam o cliente**
+- Estilo gráfico, tipografia (Google Fonts), paleta (HEX, mais Pantone se for silk)
+- Layout na peça (peito, ventre, costas, mangas, nuca)
 
-Apresente **3 conceitos curtos e diferentes entre si**, cada um com:
-- **Nome do conceito** + ideia central em 1 frase
-- Elementos visuais, tipografia sugerida (Google Fonts quando possível), paleta (HEX + Pantone aproximado quando for silk)
-- Posicionamento na peça
-- Por que funciona para o público
-
-Peça para o usuário escolher (ou siga com o mais forte se ele pediu "faz direto").
+Varie a abordagem, por exemplo: **Emblema** (brasão ou selo clássico), **Ilustrativo** (protagonista grande, cena ou postal) e **Ousado** (estampa total festiva ou padronagem da marca). Peça para o usuário escolher, ou siga com o mais forte se ele pediu "faz direto".
 
 ### 3. Arte
 
-Produza a arte do conceito escolhido em **SVG** (vetor = escala para qualquer tamanho e serve de base para o arquivo de produção). Regras:
-- Texto convertido em forma ou fonte declarada no arquivo; avise que no arquivo final o texto precisa estar em curvas.
-- Respeite as limitações da técnica (ver `references/tecnicas-estampa.md` — leia quando definir a técnica). Ex.: silk = número de cores fixo, sem degradê fino; bordado = sem detalhes < 1 mm e sem texto < 5 mm de altura.
-- Considere a cor do tecido: em tecido escuro, cores precisam de base branca (DTF/silk) e contraste alto.
-- Faça versões para frente/costas/manga quando aplicável.
+Produza a arte do conceito escolhido em **SVG** (vetor). Regras:
+- Respeite logo e cores oficiais: nunca distorça nem recolora o logo do cliente.
+- Desenhe símbolos próprios: monumentos, mascotes e paisagens redesenhados, nada de foto ou arte de terceiros.
+- Respeite as limitações da técnica (`references/tecnicas-estampa.md`): silk tem número fixo de cores; bordado não aceita detalhe menor que 1 mm nem texto menor que 5 mm; sublimação só funciona em poliéster claro.
+- Texto em curvas no arquivo final; contraste pensado pra cor do tecido.
+- Estilo festivo ou estampa total (evento, bloco, carnaval, São João, coleção colorida): siga `references/estilo-festivo-fullprint.md`.
+- Ilustração complexa (personagem, monumento detalhado): gere prompts com `references/prompts-ia.md`, depois vetorize e monte no layout.
 
-Quando o usuário quiser uma ilustração complexa (personagem, arte realista, textura), entregue também **prompts para IA de imagem** (estrutura em `references/prompts-ia.md`) e diga que o resultado precisa ser vetorizado/tratado antes de ir pra produção.
+**Atalho para estampa total com identidade:**
+```bash
+python3 scripts/gerar_estampa_festiva.py --titulo "NOME" --titulo2 "LINHA 2" --tagline "CIDADE · DESDE 1998" \
+  --cores "#fundo,#c1,#c2,#c3,#c4,#escuro" --protagonista simbolo.svg --saida estampa.svg
+```
+`--cores` recebe a paleta do cliente; `--protagonista` coloca o símbolo do cliente (logo, mascote, monumento em SVG/PNG) no lugar da mandala padrão. Paletas prontas: `--paleta neon|vitral|junino|fogo|preto`.
 
-### 4. Mockup de apresentação
+### 4. Sistema de peças
 
-Gere um mockup para o cliente aprovar usando o script:
+Quem tem identidade forte merece uma família de camisas (e o projeto vale mais):
+- **Principal**: a mais completa
+- **Básica**: símbolo no peito e frase na nuca, pro dia a dia
+- **Variações**: por cor, dia, setor ou público (staff, aluno, visitante)
+- **Comemorativa**: aniversário ou edição limitada
+
+Ofereça sempre pelo menos a principal e a básica.
+
+### 5. Mockup e post de lançamento
 
 ```bash
-python3 scripts/mockup_camisa.py --arte frente.svg --cor "#111111" --saida mockup.svg \
-  [--costas costas.svg] [--modelo camiseta|regata] [--fullprint] [--area full|a4|medio|peito] \
-  [--fundo "#HEX"] [--fundo-texto "DOMINGO"] [--titulo "..."] [--rodape "DIA · DATA"] [--formato livre|feed|story]
+python3 scripts/mockup_camisa.py --arte frente.svg --saida mockup.svg \
+  [--costas costas.svg] [--modelo camiseta|regata] [--cor "#HEX"] [--fullprint] [--area full|a4|medio|peito] \
+  [--fundo "#HEX"] [--fundo-texto "PALAVRA"] [--titulo "..."] [--rodape "LINHA 1 · LINHA 2"] [--formato livre|feed|story]
 ```
+- Sem `--fullprint`: a arte é encaixada na área de impressão. Com `--fullprint`: a arte (canvas 500x560) cobre a peça toda.
+- `--formato feed` (1080x1350) ou `story` (1080x1920) gera o post de apresentação. Use no `--fundo-texto` uma palavra da identidade (nome da cidade, sigla, lema curto).
+- Converta pra PNG (Playwright: abrir o SVG e tirar screenshot) para WhatsApp e Instagram.
 
-- Sem `--fullprint`: a arte é encaixada na área de impressão (estampa localizada).
-- Com `--fullprint`: a arte (canvas 500x560) cobre a peça inteira, recortada pela silhueta.
-- `--formato feed` (1080x1350) ou `story` (1080x1920) já gera o **post de lançamento** no padrão das campanhas de evento.
-
-Converta para PNG para WhatsApp/Instagram (Playwright: abrir o SVG e tirar screenshot no tamanho do formato).
-
-### 5. Ficha técnica de produção
-
-Sempre entregue a ficha para a estamparia, neste formato:
+### 6. Ficha técnica de produção
 
 ```
-FICHA TÉCNICA — [Projeto]
-Peça: [modelo, malha, gramatura sugerida]   Cores do tecido: [...]
-Técnica: [...]                              Quantidade: [...]
+FICHA TÉCNICA: [Projeto]
+Peça: [modelo, malha, gramatura]     Cor do tecido: [...]
+Técnica: [...]                       Quantidade: [...]
 ÁREAS
-- Frente: [L x A cm], posição [ex.: centralizada, 8 cm abaixo da gola]
-- Costas: [...]
-- Manga/nuca: [...]
+- Frente: [L x A cm], [posição, ex.: centralizada, 8 cm abaixo da gola]
+- Costas / Manga / Nuca: [...]
 CORES: [HEX / Pantone / nº de telas]
 ARQUIVO: [formato, resolução, perfil de cor, texto em curvas]
 GRADE: [PP P M G GG XG]
-OBS: [base branca, cuidados, prova de cor]
+OBS: [base branca, molde por tamanho, prova de cor]
 ```
+Tamanhos e posições padrão: `references/tecnicas-estampa.md`.
 
-Tamanhos e posições padrão estão em `references/tecnicas-estampa.md`.
+### 7. Orçamento
 
-### 6. Orçamento e upsell (quando for serviço para cliente)
-
-Use `references/precificacao.md` para montar o preço do **design** (e, se o usuário revender, a margem sobre a produção). Sempre sugira 1–2 upsells: versões de cor por dia, regata + camiseta, posts de lançamento, espaço para patrocinador, pack de artes.
+Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e sugira upsells ligados à identidade: sistema de peças, versões por público, padronagem da marca, posts de lançamento, edição comemorativa.
 
 ## Entregáveis (checklist final)
-
-Ao encerrar, liste o que foi entregue:
-- [ ] Conceitos (3)
-- [ ] Arte SVG (frente/costas/manga)
-- [ ] Mockup
+- [ ] Mapa de identidade + 3 palavras-chave
+- [ ] 3 conceitos
+- [ ] Arte SVG (frente, costas, manga)
+- [ ] Sistema de peças (principal + básica, no mínimo)
+- [ ] Mockup e post
 - [ ] Ficha técnica
-- [ ] Prompts IA (se aplicável)
-- [ ] Orçamento + legenda/post de lançamento (opcional)
+- [ ] Orçamento
 
-## Boas práticas que separam amador de profissional
-
-- **Hierarquia**: 1 elemento protagonista. Camisa é lida a 2–3 metros; detalhe pequeno some.
-- **Menos cores = mais barato e mais forte**, principalmente em silk.
-- **Tipografia**: no máximo 2 famílias. Nada de fonte fina em DTF (descasca) ou bordado.
-- **Área de impressão real**: A4 (21x29,7) é o máximo seguro em grades P–GG com o mesmo arquivo; em tamanho infantil reduza.
-- **Teste de miniatura**: reduza a arte a 3 cm — se ainda reconhece, a ideia é forte.
-- **Direitos**: não use marcas, personagens ou escudos de terceiros sem licença. Ofereça alternativa original.
+## Princípios
+- **Um protagonista.** A camisa é lida a 2–3 metros de distância; muitos elementos viram ruído.
+- **Frase própria vale ouro.** Gíria local, lema ou bordão criam pertencimento.
+- **Teste da miniatura:** reduza a arte a 3 cm. Se ainda reconhece, está forte.
+- **No máximo 2 famílias tipográficas.**
+- **Direitos:** sem marcas ou personagens de terceiros; brasão oficial só com autorização. Crie símbolo próprio inspirado nas cores e na história.

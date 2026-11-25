@@ -12,6 +12,8 @@ Exemplo:
 Paletas: neon, vitral, junino, fogo  (ou --cores "#bg,#c1,#c2,#c3,#c4,#escuro")
 """
 import argparse
+import base64
+import mimetypes
 import html
 import math
 import random
@@ -48,7 +50,7 @@ def onda(x0, x1, y, amp, passo):
     return d
 
 
-def gerar(titulo, titulo2, tagline, cores, seed):
+def gerar(titulo, titulo2, tagline, cores, seed, protagonista=None):
     bg, c1, c2, c3, c4, dk = cores
     rnd = random.Random(seed)
     meio = []  # elementos da metade esquerda (serão espelhados)
@@ -93,17 +95,27 @@ def gerar(titulo, titulo2, tagline, cores, seed):
     meio.append(f'<path d="{onda(0, CX, 548, 10, 18)}" stroke="{c1}" stroke-width="7" fill="none"/>')
 
     centro = []
-    # mandala-sol no ventre
     my = 410
-    centro.append(f'<circle cx="{CX}" cy="{my}" r="128" fill="{dk}" opacity=".25"/>')
-    centro.append(f'<polygon points="{estrela(CX, my, 125, 92, 16)}" fill="{c3}"/>')
-    centro.append(f'<polygon points="{estrela(CX, my, 100, 70, 8, math.pi/8)}" fill="{c1}"/>')
-    centro.append(f'<circle cx="{CX}" cy="{my}" r="62" fill="{c2}" stroke="{dk}" stroke-width="5"/>')
-    for i in range(12):
-        a = 2 * math.pi * i / 12
-        centro.append(f'<circle cx="{CX + 44*math.cos(a):.1f}" cy="{my + 44*math.sin(a):.1f}" r="7" fill="{c4}"/>')
-    centro.append(f'<circle cx="{CX}" cy="{my}" r="26" fill="{c1}" stroke="{dk}" stroke-width="4"/>')
-    centro.append(f'<polygon points="{estrela(CX, my, 18, 8, 8)}" fill="{c3}"/>')
+    if protagonista:
+        # símbolo do cliente (logo, mascote, monumento) sobre um medalhão na paleta
+        mime = "image/svg+xml" if protagonista.suffix.lower() == ".svg" else (mimetypes.guess_type(protagonista.name)[0] or "image/png")
+        href = f"data:{mime};base64,{base64.b64encode(protagonista.read_bytes()).decode()}"
+        centro.append(f'<polygon points="{estrela(CX, my, 132, 112, 24)}" fill="{c3}"/>')
+        centro.append(f'<circle cx="{CX}" cy="{my}" r="112" fill="{c4}" stroke="{dk}" stroke-width="6"/>')
+        centro.append(f'<circle cx="{CX}" cy="{my}" r="98" fill="none" stroke="{dk}" stroke-width="2" stroke-dasharray="6 6"/>')
+        centro.append(f'<image href="{href}" x="{CX-80}" y="{my-80}" width="160" height="160" preserveAspectRatio="xMidYMid meet"/>')
+        protagonista = True
+    # mandala-sol no ventre (padrão quando não há símbolo do cliente)
+    if not protagonista:
+        centro.append(f'<circle cx="{CX}" cy="{my}" r="128" fill="{dk}" opacity=".25"/>')
+        centro.append(f'<polygon points="{estrela(CX, my, 125, 92, 16)}" fill="{c3}"/>')
+        centro.append(f'<polygon points="{estrela(CX, my, 100, 70, 8, math.pi/8)}" fill="{c1}"/>')
+        centro.append(f'<circle cx="{CX}" cy="{my}" r="62" fill="{c2}" stroke="{dk}" stroke-width="5"/>')
+        for i in range(12):
+            a = 2 * math.pi * i / 12
+            centro.append(f'<circle cx="{CX + 44*math.cos(a):.1f}" cy="{my + 44*math.sin(a):.1f}" r="7" fill="{c4}"/>')
+        centro.append(f'<circle cx="{CX}" cy="{my}" r="26" fill="{c1}" stroke="{dk}" stroke-width="4"/>')
+        centro.append(f'<polygon points="{estrela(CX, my, 18, 8, 8)}" fill="{c3}"/>')
 
     # título (peito)
     t1, t2, tg = (html.escape(x) for x in (titulo, titulo2, tagline))
@@ -136,6 +148,7 @@ def main():
     ap.add_argument("--tagline", default="")
     ap.add_argument("--paleta", default="neon", choices=PALETAS.keys())
     ap.add_argument("--cores", help="6 cores separadas por vírgula: fundo,c1,c2,c3,c4,escuro")
+    ap.add_argument("--protagonista", type=Path, help="Símbolo do cliente (svg/png) no lugar da mandala")
     ap.add_argument("--seed", type=int, default=7, help="Muda a distribuição do confete")
     ap.add_argument("--saida", default="estampa.svg", type=Path)
     a = ap.parse_args()
@@ -143,7 +156,7 @@ def main():
     if len(cores) != 6:
         print("--cores precisa de 6 valores", file=sys.stderr)
         return 1
-    a.saida.write_text(gerar(a.titulo, a.titulo2, a.tagline, cores, a.seed), encoding="utf-8")
+    a.saida.write_text(gerar(a.titulo, a.titulo2, a.tagline, cores, a.seed, a.protagonista), encoding="utf-8")
     print(f"Estampa salva em {a.saida}")
     return 0
 
