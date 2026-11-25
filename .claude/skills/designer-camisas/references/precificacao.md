@@ -44,3 +44,21 @@ Posso começar ainda hoje?
 - Ofereça coleção ("1 arte vira 3 variações de cor e frase").
 - Ofereça kit lançamento para Instagram junto (mockup + carrossel).
 - Para eventos: camisa + banner/arte digital com a mesma identidade.
+
+## Eventos festivos (abadá, bloco, camarote, São João)
+
+| Item | Faixa sugerida |
+|---|---|
+| Arte full print (frente + costas + mangas, 1 versão) | R$ 600 – 1.500 |
+| Cada versão de cor extra (por dia/setor) | + R$ 150 – 300 |
+| Molde por grade (arquivo de sublimação por tamanho) | + R$ 200 – 500 |
+| Kit lançamento (post feed + story por dia) | + R$ 250 – 600 |
+| Ilustração protagonista autoral | + R$ 400 – 1.500 |
+| Espaço/aplicação de patrocinador | + R$ 100 – 250 por marca |
+
+**Pacote "Evento Completo"** (âncora): arte + 4 versões de dia + moldes + kit lançamento → R$ 2.500 – 6.000, dependendo do porte do evento. Camarotes e blocos grandes pagam acima do teto.
+
+## Produto digital: Pack de estampas
+- Pack com 10–12 artes editáveis (PSD/AI/SVG) + mockups → R$ 47 – 197 por venda (Hotmart/Kiwify/Instagram).
+- Vitrine: grid 3×4 de mockups coloridos (carrossel) + reels mostrando a arte sendo editada.
+- Cada pack novo (Carnaval, São João, Réveillon) vira lançamento sazonal. É receita que escala sem atender cliente um por um.

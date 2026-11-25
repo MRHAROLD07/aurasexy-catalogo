@@ -1,6 +1,6 @@
 ---
 name: designer-camisas
-description: Cria designs de camisas/camisetas prontos para produção e venda — do briefing ao arquivo final, com conceito criativo, arte vetorial (SVG), especificações técnicas por técnica de estampa (DTF, silk, sublimação, bordado, DTG), mockup de apresentação, prompts para IA de imagem e orçamento. Use SEMPRE que o usuário falar de camisa, camiseta, t-shirt, uniforme, farda, abadá, camisa de time, camisa de evento, camisa de igreja, camisa de formatura, coleção de moda/streetwear, estampa, arte para estamparia, mockup de camisa ou orçamento de camisas — mesmo que não peça explicitamente um "design".
+description: Cria designs de camisas/camisetas e abadás prontos para produção e venda — do briefing ao arquivo final, com conceito criativo, arte vetorial (SVG), estampa total (full print) no estilo festivo de carnaval/São João, especificações técnicas por técnica de estampa (DTF, silk, sublimação, bordado, DTG), mockup e post de lançamento, prompts para IA de imagem e orçamento. Use SEMPRE que o usuário falar de camisa, camiseta, t-shirt, regata, uniforme, farda, abadá, bloco, camarote, micareta, carnaval, São João/festa junina, ensaio, camisa de time, evento, igreja ou formatura, coleção streetwear, estampa, arte para estamparia/sublimação, mockup de camisa, pack de estampas ou orçamento de camisas — mesmo que não peça explicitamente um "design".
 ---
 
 # Designer de Camisas
@@ -23,6 +23,19 @@ Colete só o que falta. Se o usuário quiser velocidade, assuma padrões sensato
 | Técnica de estampa e quantidade | Limita cores, degradê e custo | DTF, 50 peças |
 | Áreas de impressão (frente, costas, manga, nuca) | Layout | Frente + costas |
 | Textos/logos obrigatórios | Conteúdo | — |
+
+### Estilo de referência: festivo full print (padrão da casa)
+
+Para **evento, abadá, bloco, camarote, carnaval, São João, micareta, ensaio ou qualquer pedido de arte "colorida/chamativa"**, use como padrão o estilo festivo full print: estampa total em sublimação, composição simétrica (tipo totem ou vitral), ícones regionais, paleta saturada com uma cor por dia e post de lançamento com tipografia gigante ao fundo. **Leia `references/estilo-festivo-fullprint.md` antes de criar os conceitos**: lá estão o DNA visual, as paletas, as fontes, a especificação de sublimação e a estratégia de coleção.
+
+Atalho para a base da arte + post (gera em segundos, depois refine no vetor):
+```bash
+python3 scripts/gerar_estampa_festiva.py --titulo "NOME" --titulo2 "DO BLOCO" \
+  --tagline "CIDADE 2026 · 10 ANOS" --paleta neon --saida estampa.svg   # paletas: neon, vitral, junino, fogo, preto
+python3 scripts/mockup_camisa.py --arte estampa.svg --modelo regata --fullprint --fundo "#19E36B" \
+  --fundo-texto "SÁBADO" --titulo "BLOCO X" --rodape "SÁBADO · 14 DE FEVEREIRO" --formato feed --saida post.svg
+```
+Repita trocando `--paleta`, `--fundo` e o dia para gerar a **coleção por dia**. O gerador é só o ponto de partida: troque o protagonista (sol/mandala) pelo símbolo do evento (ilustração própria ou gerada por IA e vetorizada).
 
 ### 2. Conceito criativo (3 direções)
 
@@ -49,10 +62,16 @@ Quando o usuário quiser uma ilustração complexa (personagem, arte realista, t
 Gere um mockup para o cliente aprovar usando o script:
 
 ```bash
-python3 scripts/mockup_camisa.py --arte frente.svg --cor "#111111" --saida mockup.svg [--costas costas.svg] [--titulo "Nome do projeto"]
+python3 scripts/mockup_camisa.py --arte frente.svg --cor "#111111" --saida mockup.svg \
+  [--costas costas.svg] [--modelo camiseta|regata] [--fullprint] [--area full|a4|medio|peito] \
+  [--fundo "#HEX"] [--fundo-texto "DOMINGO"] [--titulo "..."] [--rodape "DIA · DATA"] [--formato livre|feed|story]
 ```
 
-O script monta a camisa (frente e costas lado a lado) com a arte posicionada na área de impressão correta. Converta para PNG se precisar enviar no WhatsApp/Instagram (ex.: Playwright ou `rsvg-convert`).
+- Sem `--fullprint`: a arte é encaixada na área de impressão (estampa localizada).
+- Com `--fullprint`: a arte (canvas 500x560) cobre a peça inteira, recortada pela silhueta.
+- `--formato feed` (1080x1350) ou `story` (1080x1920) já gera o **post de lançamento** no padrão das campanhas de evento.
+
+Converta para PNG para WhatsApp/Instagram (Playwright: abrir o SVG e tirar screenshot no tamanho do formato).
 
 ### 5. Ficha técnica de produção
 
@@ -76,7 +95,7 @@ Tamanhos e posições padrão estão em `references/tecnicas-estampa.md`.
 
 ### 6. Orçamento e upsell (quando for serviço para cliente)
 
-Use `references/precificacao.md` para montar o preço do **design** (e, se o usuário revender, a margem sobre a produção). Sempre sugira 1–2 upsells: pacote coleção (3+ estampas), mockups para Instagram, arte de lançamento, catálogo.
+Use `references/precificacao.md` para montar o preço do **design** (e, se o usuário revender, a margem sobre a produção). Sempre sugira 1–2 upsells: versões de cor por dia, regata + camiseta, posts de lançamento, espaço para patrocinador, pack de artes.
 
 ## Entregáveis (checklist final)
 
