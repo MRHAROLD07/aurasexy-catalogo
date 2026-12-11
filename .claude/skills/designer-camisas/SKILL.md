@@ -23,7 +23,7 @@ Também confirme o básico de produção (assuma padrões se o usuário quiser v
 
 | Item | Padrão |
 |---|---|
-| Modelo (camiseta, regata/abadá, polo, oversized, baby look) | Camiseta |
+| Modelo (camiseta, regata/abadá, polo, baby look, manga longa, oversized, infantil) | Camiseta |
 | Técnica e quantidade | DTF, 50 peças (festa/evento colorido: sublimação total) |
 | Cor do tecido | Conforme paleta da identidade |
 | Áreas (frente, costas, manga, nuca) | Frente + costas |
@@ -69,12 +69,25 @@ Ofereça sempre pelo menos a principal e a básica.
 
 ```bash
 python3 scripts/mockup_camisa.py --arte frente.svg --saida mockup.svg \
-  [--costas costas.svg] [--modelo camiseta|regata] [--cor "#HEX"] [--fullprint] [--area full|a4|medio|peito] \
-  [--fundo "#HEX"] [--fundo-texto "PALAVRA"] [--titulo "..."] [--rodape "LINHA 1 · LINHA 2"] [--formato livre|feed|story]
+  [--costas costas.svg] [--modelo camiseta|regata|polo|babylook|manga-longa|oversized] [--cor "#HEX"] \
+  [--fullprint] [--area full|a4|medio|peito] [--fundo "#HEX"] [--fundo-texto "PALAVRA"] \
+  [--titulo "..."] [--rodape "LINHA 1 · LINHA 2"] [--formato livre|feed|story]
 ```
 - Sem `--fullprint`: a arte é encaixada na área de impressão. Com `--fullprint`: a arte (canvas 500x560) cobre a peça toda.
+- Polo: use `--area peito` (logo no peito). A gola e a carcela com botões são desenhadas por cima da arte.
 - `--formato feed` (1080x1350) ou `story` (1080x1920) gera o post de apresentação. Use no `--fundo-texto` uma palavra da identidade (nome da cidade, sigla, lema curto).
-- Converta pra PNG (Playwright: abrir o SVG e tirar screenshot) para WhatsApp e Instagram.
+
+**Grid de coleção / pack** (carrossel, catálogo, vitrine de pack digital):
+```bash
+python3 scripts/grid_colecao.py est1.svg est2.svg ... --modelo regata --fullprint \
+  --fundos "#FF6A00,#FF2E9A,#19E36B" --marca "PACK ABADÁ" --rotulos "SÁB,DOM,SEG" --colunas 3 --saida grid.svg
+```
+
+**Exportar PNG** (posts, mockups e arquivos de produção):
+```bash
+node scripts/exportar_png.js arquivo.svg [mais.svg] [--dpi 150] [--transparente] [--saida pasta/]
+```
+SVG em px (posts) sai no tamanho em px. SVG em mm (moldes) sai no tamanho real, no DPI pedido, com o DPI gravado no PNG. Use `--transparente` para DTF/DTG.
 
 ### 6. Ficha técnica de produção
 
@@ -92,6 +105,17 @@ OBS: [base branca, molde por tamanho, prova de cor]
 ```
 Tamanhos e posições padrão: `references/tecnicas-estampa.md`.
 
+**Arquivos de produção:**
+- **Estampa localizada (DTF, DTG, silk):** monte a arte no tamanho real da área (ex.: 28 x 35 cm) num SVG com `width`/`height` em mm, e exporte com `node scripts/exportar_png.js arte.svg --dpi 300 --transparente`.
+- **Sublimação total:** gere um arquivo por peça e por tamanho:
+```bash
+python3 scripts/gerar_estampa_festiva.py ... --saida estampa.svg --padrao-saida manga.svg
+python3 scripts/moldes_sublimacao.py --frente estampa.svg --costas costas.svg --manga manga.svg \
+  --modelo camiseta|regata|babylook|infantil --grade P,M,G,GG --projeto CLIENTE_EVENTO --saida moldes/
+node scripts/exportar_png.js moldes/*.svg --dpi 150
+```
+Cada arquivo traz arte com 3 cm de sangria, linha de corte magenta (camada `corte`) e rótulo com tamanho e medidas. Mangas sem `--manga` saem na cor de fundo da arte; não use a arte da frente nas mangas, porque o título fica cortado. A tabela de medidas é uma média brasileira, então **confirme com a confecção** (ou passe a dela com `--tabela medidas.json`). Use `--guias` para uma prévia com a zona de segurança de 4 cm.
+
 ### 7. Orçamento
 
 Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e sugira upsells ligados à identidade: sistema de peças, versões por público, padronagem da marca, posts de lançamento, edição comemorativa.
@@ -101,8 +125,9 @@ Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e su
 - [ ] 3 conceitos
 - [ ] Arte SVG (frente, costas, manga)
 - [ ] Sistema de peças (principal + básica, no mínimo)
-- [ ] Mockup e post
+- [ ] Mockup e post (e grid da coleção, se houver várias versões)
 - [ ] Ficha técnica
+- [ ] Arquivos de produção (PNG em tamanho real ou moldes por tamanho)
 - [ ] Orçamento
 
 ## Princípios

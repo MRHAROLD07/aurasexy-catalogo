@@ -37,6 +37,34 @@ SILHUETAS = {
         "gola_frente": "M192,15 C205,115 295,115 308,15 L300,15 C288,100 212,100 200,15 Z",
         "gola_costas": "M192,15 C210,55 290,55 308,15 L300,15 C285,45 215,45 200,15 Z",
     },
+    "polo": {
+        "corpo": "M170,20 C190,45 310,45 330,20 L420,55 L495,150 L430,195 L405,170 "
+                 "L405,545 L95,545 L95,170 L70,195 L5,150 L80,55 Z",
+        "gola_frente": "M170,20 C190,45 310,45 330,20 Z",
+        "gola_costas": "M168,14 C195,30 305,30 332,14 L332,30 C305,44 195,44 168,30 Z",
+        # gola de colarinho + carcela com botões (desenhados por cima da arte)
+        "extras_frente": "colarinho",
+    },
+    "babylook": {
+        "corpo": "M180,25 C200,48 300,48 320,25 L395,55 L445,120 L400,150 L385,135 "
+                 "C370,220 362,265 378,330 C390,420 400,490 400,545 L100,545 "
+                 "C100,490 110,420 122,330 C138,265 130,220 115,135 L100,150 L55,120 L105,55 Z",
+        "gola_frente": "M180,25 C200,66 300,66 320,25 C300,48 200,48 180,25 Z",
+        "gola_costas": "M180,25 C205,38 295,38 320,25 C295,31 205,31 180,25 Z",
+    },
+    "manga-longa": {
+        "corpo": "M170,20 C190,45 310,45 330,20 L420,55 C455,140 480,300 495,470 L445,478 "
+                 "C430,340 418,260 405,195 L405,545 L95,545 L95,195 C82,260 70,340 55,478 "
+                 "L5,470 C20,300 45,140 80,55 Z",
+        "gola_frente": "M170,20 C190,62 310,62 330,20 C310,45 190,45 170,20 Z",
+        "gola_costas": "M170,20 C195,34 305,34 330,20 C305,27 195,27 170,20 Z",
+    },
+    "oversized": {
+        "corpo": "M165,20 C188,45 312,45 335,20 L440,45 L500,205 L425,228 L415,195 "
+                 "L420,555 L80,555 L85,195 L75,228 L0,205 L60,45 Z",
+        "gola_frente": "M165,20 C188,64 312,64 335,20 C312,45 188,45 165,20 Z",
+        "gola_costas": "M165,20 C192,35 308,35 335,20 C308,28 192,28 165,20 Z",
+    },
 }
 
 AREAS = {
@@ -96,6 +124,16 @@ def peca(uid: str, x: float, y: float, escala: float, modelo: str, cor: str, art
     p.append(f'<g clip-path="url(#clip{uid})" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="6">'
              f'<path d="M150,300 C200,320 250,310 300,330"/><path d="M180,470 C230,455 300,480 350,460"/></g>')
     p.append(f'<path d="{gola}" fill="{"#ffffff" if escuro and not fullprint else "#000000"}" opacity=".18"/>')
+    if s.get("extras_frente") == "colarinho" and not costas:
+        sombra = "#000000"
+        p.append(f'<rect x="238" y="40" width="24" height="115" fill="{cor}" stroke="{sombra}" stroke-opacity=".25" stroke-width="2"/>')
+        for by in (70, 100, 130):
+            p.append(f'<circle cx="250" cy="{by}" r="5" fill="#f4f4f4" stroke="{sombra}" stroke-opacity=".35" stroke-width="1.5"/>')
+        p.append(f'<path d="M168,14 L250,48 L212,100 L160,40 Z" fill="{cor}" stroke="{sombra}" stroke-opacity=".3" stroke-width="2"/>'
+                 f'<path d="M332,14 L250,48 L288,100 L340,40 Z" fill="{cor}" stroke="{sombra}" stroke-opacity=".3" stroke-width="2"/>'
+                 f'<path d="M168,14 L250,48 L212,100 L160,40 Z M332,14 L250,48 L288,100 L340,40 Z" fill="#000" opacity=".08"/>')
+        # punhos de ribana nas mangas
+        p.append(f'<path d="M5,150 L70,195 L64,204 L0,160 Z M495,150 L430,195 L436,204 L500,160 Z" fill="#000" opacity=".15"/>')
     if legenda:
         p.append(f'<text x="{SHIRT_W/2}" y="{SHIRT_H + 34}" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" '
                  f'font-size="16" font-weight="700" letter-spacing="3" fill="#00000088">{legenda}</text>')

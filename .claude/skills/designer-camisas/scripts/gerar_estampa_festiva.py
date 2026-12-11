@@ -50,7 +50,7 @@ def onda(x0, x1, y, amp, passo):
     return d
 
 
-def gerar(titulo, titulo2, tagline, cores, seed, protagonista=None):
+def gerar(titulo, titulo2, tagline, cores, seed, protagonista=None, so_padrao=False):
     bg, c1, c2, c3, c4, dk = cores
     rnd = random.Random(seed)
     meio = []  # elementos da metade esquerda (serão espelhados)
@@ -134,6 +134,8 @@ def gerar(titulo, titulo2, tagline, cores, seed, protagonista=None):
     if t2:
         centro.append(letreiro(t2, 262, 56, c3))
 
+    if so_padrao:  # padronagem para mangas/gola: só fundo, confete, ondas e colunas
+        centro = []
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">\n'
             f'<rect width="{W}" height="{H}" fill="{bg}"/>\n'
             f'<g id="metade">{"".join(meio)}</g>\n'
@@ -149,6 +151,7 @@ def main():
     ap.add_argument("--paleta", default="neon", choices=PALETAS.keys())
     ap.add_argument("--cores", help="6 cores separadas por vírgula: fundo,c1,c2,c3,c4,escuro")
     ap.add_argument("--protagonista", type=Path, help="Símbolo do cliente (svg/png) no lugar da mandala")
+    ap.add_argument("--padrao-saida", type=Path, help="Também salva a padronagem sem título/símbolo (para mangas)")
     ap.add_argument("--seed", type=int, default=7, help="Muda a distribuição do confete")
     ap.add_argument("--saida", default="estampa.svg", type=Path)
     a = ap.parse_args()
@@ -158,6 +161,9 @@ def main():
         return 1
     a.saida.write_text(gerar(a.titulo, a.titulo2, a.tagline, cores, a.seed, a.protagonista), encoding="utf-8")
     print(f"Estampa salva em {a.saida}")
+    if a.padrao_saida:
+        a.padrao_saida.write_text(gerar(a.titulo, a.titulo2, a.tagline, cores, a.seed, None, True), encoding="utf-8")
+        print(f"Padronagem (mangas) salva em {a.padrao_saida}")
     return 0
 
 
