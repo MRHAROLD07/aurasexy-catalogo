@@ -1,5 +1,5 @@
 <title>Estúdio de camisas</title>
-<meta name="claude:search" content="Ferramenta para criar estampas de camisa com identidade própria: você preenche nome, cores, símbolo e modelo da peça e a arte aparece na hora. Gera estampa full print, mockup de camiseta, regata, polo, baby look, post para feed e story e grid de coleção, com download em PNG ou SVG. Parecido com um gerador de abadá ou um configurador de camisetas.">
+<meta name="claude:search" content="Ferramenta para criar estampas de camisa com identidade própria: você preenche nome, cores, símbolo e modelo da peça e a arte aparece na hora. Gera estampa full print, mockup de camiseta e visualização 3D giratória, regata, polo, baby look, post para feed e story e grid de coleção, com download em PNG ou SVG. Parecido com um gerador de abadá ou um configurador de camisetas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* VOICE work tool, com a festa da estampa dentro do quadro
@@ -45,6 +45,11 @@ input[type=text],select{width:100%;font:16px system-ui,sans-serif;padding:9px 10
 .bar .info{margin-right:auto;font-size:14px;color:var(--mute);white-space:nowrap}
 .bar .info b{color:var(--ink)}
 .view{position:relative;padding:24px;min-height:0;display:flex;align-items:center;justify-content:center}
+#v3d{padding:0;cursor:grab;touch-action:pan-y}
+#v3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.ctl3d{position:absolute;top:12px;left:12px;z-index:1;display:flex;gap:6px}
+.ctl3d .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dica{position:absolute;bottom:8px;width:100%;text-align:center;margin:0;font-size:13px;color:#fff;text-shadow:0 1px 3px #0008;pointer-events:none}
 .view svg{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);filter:drop-shadow(0 10px 24px rgba(0,0,0,.2))}
 .foot{padding:12px 20px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .foot img{height:64px;border-radius:4px;border:1px solid var(--line)}
@@ -71,6 +76,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
       <button type="button" data-v="feed">Post feed</button>
       <button type="button" data-v="story">Story</button>
       <button type="button" data-v="grid">Coleção</button>
+      <button type="button" data-v="3d">3D</button>
     </div>
   </section>
 
@@ -143,10 +149,12 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
     <button type="button" class="btn pri" id="bPng">Baixar PNG</button>
   </div>
   <div class="view" id="view"></div>
+  <div class="view hide" id="v3d"><div class="ctl3d"><button type="button" class="chip" id="g3Frente">Frente</button><button type="button" class="chip" id="g3Costas">Costas</button><button type="button" class="chip" id="g3Auto" aria-pressed="true">Girar</button></div><p class="dica">Arraste para girar</p></div>
   <div class="foot" id="foot"><span id="msg">Exemplo carregado. Troque o título e as cores para começar.</span><img id="ultimo" class="hide" alt="Último PNG gerado"></div>
 </section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const FONTE = "'Lilita One','Arial Black',Impact,sans-serif";
@@ -318,7 +326,7 @@ function sync(){
   segs("saida","saida"); segs("aplic","aplic");
   $("pals").querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-pressed",String(S.paleta===b.dataset.p)));
   const sd = S.saida;
-  $("apres").classList.toggle("hide", sd==="estampa");
+  $("apres").classList.toggle("hide", sd==="estampa"||sd==="3d");
   $("gridOpts").classList.toggle("hide", sd!=="grid");
   $("expOpts").classList.toggle("hide", sd!=="estampa");
   $("localOpts").classList.toggle("hide", S.aplic!=="local");
@@ -332,6 +340,9 @@ function tamanhoPng(r){
   return [px, Math.round(px*H/W)];
 }
 function render(){
+  const e3 = S.saida==="3d";
+  $("view").classList.toggle("hide", e3); $("v3d").classList.toggle("hide", !e3); $("bSvg").disabled = e3;
+  if(e3){ $("info").innerHTML = `<b>${esc(S.projeto)}_3d</b> · PNG 1080×1350px`; atualizar3D(); return; }
   const r = montar(S);
   $("view").innerHTML = svgDoc(r,true);
   const [pw,ph] = tamanhoPng(r);
@@ -341,6 +352,109 @@ function render(){
   cmd.push(`python3 scripts/gerar_estampa_festiva.py --titulo "${S.titulo}"${S.titulo2?` --titulo2 "${S.titulo2}"`:""}${S.tagline?` --tagline "${S.tagline}"`:""} --cores "${S.cores.join(",")}"${S.logo?" --protagonista simbolo.png":""} --seed ${S.seed} --padrao-saida manga.svg --saida estampa.svg`);
   if(S.saida!=="estampa"&&S.saida!=="grid") cmd.push(`python3 scripts/mockup_camisa.py --arte estampa.svg${S.costas==="padrao"?" --costas manga.svg":S.costas==="igual"?" --costas estampa.svg":""} --modelo ${S.modelo}${S.aplic==="full"?" --fullprint":` --cor "${S.cor}" --area ${S.area}`} --fundo "${S.fundo}"${S.palavra?` --fundo-texto "${S.palavra}"`:""}${S.topo?` --titulo "${S.topo}"`:""}${S.rodape?` --rodape "${S.rodape}"`:""} --formato ${S.saida==="mockup"?"livre":S.saida} --saida ${r.nome}.svg`);
   $("cmd").textContent = cmd.join("\n\n");
+}
+
+/* ---------- 3D ---------- */
+const T3 = {ok: typeof THREE!=="undefined"};
+function texSVG(o, costas){
+  const full = o.aplic==="full", modoC = o.costas==="igual" ? "full" : "padrao";
+  let s;
+  if(full) s = arte(o, o.cores, costas?"tc":"tf", costas ? modoC : "full");
+  else { s = `<rect width="${W}" height="${H}" fill="${o.cor}"/>`;
+    if(!costas || o.costas==="igual"){ const [ax,ay,aw,ah] = costas ? AREA_COSTAS : AREAS[o.area]; s += `<svg x="${ax}" y="${ay}" width="${aw}" height="${ah}" viewBox="0 100 500 440" preserveAspectRatio="xMidYMin meet">${arte(o,o.cores,"te","emblema")}</svg>`; } }
+  const sil = SIL[o.modelo];
+  s += `<path d="${costas?sil.gc:sil.gf}" fill="#000" opacity="${costas?.15:.35}"/>`;
+  if(sil.polo && !costas){ s += `<rect x="238" y="40" width="24" height="115" fill="#000" opacity=".12"/>`; [70,100,130].forEach(by=>s+=`<circle cx="250" cy="${by}" r="5" fill="#f4f4f4"/>`); s += `<path d="M168,14 L250,48 L212,100 L160,40 Z M332,14 L250,48 L288,100 L340,40 Z" fill="#000" opacity=".22"/>`; }
+  return svgDoc({w:W,h:H,svg:s}, false);
+}
+async function texCanvas(svg){
+  const url = URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"})), img = new Image(); img.src = url;
+  await img.decode(); await new Promise(ok=>setTimeout(ok,60));
+  const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1147;
+  cv.getContext("2d").drawImage(img,0,0,1024,1147); URL.revokeObjectURL(url); return cv;
+}
+function malha(modelo){
+  const GX = 200, GY = Math.round(GX*H/W), sx = W/(GX-1), sy = H/(GY-1);
+  const mc = document.createElement("canvas"); mc.width = GX; mc.height = GY;
+  const mx = mc.getContext("2d"); mx.scale((GX-1)/W,(GY-1)/H); mx.translate(.5*W/(GX-1),.5*H/(GY-1)); mx.fill(new Path2D(SIL[modelo].c));
+  const px = mx.getImageData(0,0,GX,GY).data, idx = (i,j)=>j*GX+i, inn = new Uint8Array(GX*GY), d = new Float32Array(GX*GY);
+  for(let k=0;k<GX*GY;k++){ inn[k] = px[k*4+3]>127 ? 1 : 0; d[k] = inn[k] ? 1e9 : 0; }
+  const R2 = Math.SQRT2;
+  for(let j=0;j<GY;j++) for(let i=0;i<GX;i++){ const k=idx(i,j); if(!inn[k]) continue; let v=d[k];
+    if(i>0) v=Math.min(v,d[k-1]+1); if(j>0){ v=Math.min(v,d[k-GX]+1); if(i>0) v=Math.min(v,d[k-GX-1]+R2); if(i<GX-1) v=Math.min(v,d[k-GX+1]+R2); } d[k]=v; }
+  for(let j=GY-1;j>=0;j--) for(let i=GX-1;i>=0;i--){ const k=idx(i,j); if(!inn[k]) continue; let v=d[k];
+    if(i<GX-1) v=Math.min(v,d[k+1]+1); if(j<GY-1){ v=Math.min(v,d[k+GX]+1); if(i<GX-1) v=Math.min(v,d[k+GX+1]+R2); if(i>0) v=Math.min(v,d[k+GX-1]+R2); } d[k]=v; }
+  const A = 40, D = 75, pos = [], uvF = [], uvC = [], zz = [];
+  for(let j=0;j<GY;j++) for(let i=0;i<GX;i++){ const k=idx(i,j), x=i*sx, y=j*sy;
+    const dist = inn[k] ? Math.max(0,(d[k]-1))*sx : 0, t = Math.min(dist,D)/D;
+    let z = A*Math.sqrt(t) + 14*t*Math.cos((x-250)/320) + (t>.15 ? 1.6*Math.sin(x*.045+y*.018)*Math.sin(y*.03) : 0);
+    pos.push(x, y); zz.push(z); }
+  const borda = new Uint8Array(GX*GY);
+  for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(inn[k] && (!inn[k-1]||!inn[k+1]||!inn[k-GX]||!inn[k+GX])) borda[k]=1; }
+  for(let it=0;it<6;it++){ const nz = zz.slice();
+    for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(!inn[k]||borda[k]) continue; let sm=0,n=0;
+      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const q=k+dj*GX+di; if(inn[q]){ sm+=zz[q]; n++; } } nz[k]=sm/n; }
+    for(let k=0;k<GX*GY;k++) zz[k]=nz[k]; }
+  for(let it=0;it<4;it++){ const np = pos.slice();
+    for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(!borda[k]) continue; let ax=0,ay=0,n=0;
+      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const q=k+dj*GX+di; if(borda[q]){ ax+=pos[q*2]; ay+=pos[q*2+1]; n++; } }
+      np[k*2]=ax/n; np[k*2+1]=ay/n; }
+    for(let k=0;k<pos.length;k++) pos[k]=np[k]; }
+  for(let k=0;k<GX*GY;k++){ const x=pos[k*2], y=pos[k*2+1]; uvF.push(x/W,1-y/H); uvC.push(1-x/W,1-y/H); pos[k*2]=x-250; pos[k*2+1]=280-y; }
+  const iF = [], iC = [];
+  for(let j=0;j<GY-1;j++) for(let i=0;i<GX-1;i++){ const a=idx(i,j), b=a+1, c=a+GX, e=c+1;
+    if(inn[a]&&inn[b]&&inn[c]&&inn[e]){ iF.push(a,c,b, b,c,e); iC.push(a,b,c, b,e,c); } }
+  const geo = (sinal, uv, ind) => { const g = new THREE.BufferGeometry(), P = new Float32Array(GX*GY*3);
+    for(let k=0;k<GX*GY;k++){ P[k*3]=pos[k*2]; P[k*3+1]=pos[k*2+1]; P[k*3+2]=sinal*zz[k]; }
+    g.setAttribute("position", new THREE.BufferAttribute(P,3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2)); g.setIndex(ind); g.computeVertexNormals(); return g; };
+  return [geo(1,uvF,iF), geo(-1,uvC,iC)];
+}
+function init3D(){
+  if(T3.r) return true;
+  if(!T3.ok){ $("v3d").querySelector(".dica").textContent = "Não foi possível carregar o 3D (sem conexão com a biblioteca)."; return false; }
+  const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(Math.min(devicePixelRatio,2));
+  $("v3d").prepend(r.domElement);
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28,1,10,5000); cam.position.set(0,10,1350);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.75));
+  const L1 = new THREE.DirectionalLight(0xffffff,.85); L1.position.set(-400,500,700); sc.add(L1);
+  const L2 = new THREE.DirectionalLight(0xffffff,.35); L2.position.set(500,200,-600); sc.add(L2);
+  const sh = document.createElement("canvas"); sh.width = sh.height = 128; const g2 = sh.getContext("2d"), gr = g2.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,"rgba(0,0,0,.45)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g2.fillStyle = gr; g2.fillRect(0,0,128,128);
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(520,160), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh), transparent:true, depthWrite:false})); chao.rotation.x = -Math.PI/2; chao.position.y = -310; sc.add(chao);
+  const grp = new THREE.Group(); sc.add(grp);
+  Object.assign(T3,{r,sc,cam,grp,rot:0,alvo:null,auto:true,t0:performance.now()});
+  const v = $("v3d"); let arr = null;
+  v.addEventListener("pointerdown", e=>{ if(e.target.closest(".ctl3d")) return; arr = {x:e.clientX, r:T3.rot}; T3.auto = false; T3.alvo = null; $("g3Auto").setAttribute("aria-pressed","false"); v.setPointerCapture(e.pointerId); });
+  v.addEventListener("pointermove", e=>{ if(arr) T3.rot = arr.r + (e.clientX-arr.x)*.012; });
+  v.addEventListener("pointerup", ()=>{ arr = null; });
+  $("g3Frente").onclick = ()=>{ T3.auto=false; T3.alvo = Math.round(T3.rot/(2*Math.PI))*2*Math.PI; $("g3Auto").setAttribute("aria-pressed","false"); };
+  $("g3Costas").onclick = ()=>{ T3.auto=false; T3.alvo = Math.round((T3.rot-Math.PI)/(2*Math.PI))*2*Math.PI+Math.PI; $("g3Auto").setAttribute("aria-pressed","false"); };
+  $("g3Auto").onclick = ()=>{ T3.auto=!T3.auto; T3.alvo=null; $("g3Auto").setAttribute("aria-pressed",String(T3.auto)); };
+  const ro = new ResizeObserver(()=>{ const w=v.clientWidth, h=v.clientHeight; if(!w||!h) return; r.setSize(w,h,false); cam.aspect=w/h; cam.position.z = 1350*Math.max(1,.8/cam.aspect); cam.updateProjectionMatrix(); }); ro.observe(v);
+  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const loop = ()=>{ requestAnimationFrame(loop); if(v.classList.contains("hide")) return;
+    if(T3.auto && !reduz) T3.rot += .006; if(T3.alvo!==null){ T3.rot += (T3.alvo-T3.rot)*.12; if(Math.abs(T3.alvo-T3.rot)<.002) T3.alvo=null; }
+    grp.rotation.y = T3.rot; grp.rotation.x = .04; r.render(sc,cam); };
+  loop(); return true;
+}
+let fila3 = 0;
+async function atualizar3D(){
+  if(!init3D()) return;
+  const meu = ++fila3; await new Promise(ok=>setTimeout(ok,120)); if(meu!==fila3) return;
+  try{
+    const [cf, cc] = await Promise.all([texCanvas(texSVG(S,false)), texCanvas(texSVG(S,true))]); if(meu!==fila3) return;
+    if(T3.modelo !== S.modelo){ T3.geos = malha(S.modelo); T3.modelo = S.modelo; }
+    T3.grp.clear();
+    [[T3.geos[0],cf],[T3.geos[1],cc]].forEach(([g,cv])=>{ const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+      T3.grp.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({map:tx, roughness:.82, metalness:0, side:THREE.DoubleSide}))); });
+    T3.sc.background = new THREE.Color(S.fundo);
+  }catch(e){ msg("Não deu para montar o 3D com essa arte."); }
+}
+function exportar3D(){
+  if(!T3.r) return;
+  const {r,cam} = T3, w = r.domElement.width, h = r.domElement.height, pr = r.getPixelRatio(), asp = cam.aspect, z = cam.position.z;
+  r.setPixelRatio(1); r.setSize(1080,1350,false); cam.aspect = .8; cam.position.z = 1350; cam.updateProjectionMatrix(); r.render(T3.sc,cam);
+  r.domElement.toBlob(b=>{ r.setPixelRatio(pr); r.setSize(w/pr,h/pr,false); cam.aspect = asp; cam.position.z = z; cam.updateProjectionMatrix();
+    if(!b){ msg("Falha ao gerar o PNG do 3D."); return; } $("ultimo").src = URL.createObjectURL(b); $("ultimo").classList.remove("hide"); salvar(`${S.projeto}_3d.png`, b); }, "image/png");
 }
 
 /* ---------- export ---------- */
@@ -355,6 +469,7 @@ async function salvar(nome, blob){
 }
 $("bSvg").onclick = () => { const r = montar(S); salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
 $("bPng").onclick = async () => {
+  if(S.saida==="3d"){ exportar3D(); return; }
   const r = montar(S), [pw,ph] = tamanhoPng(r);
   if(pw*ph > 16e6){ msg(`Grande demais para o navegador (${pw}×${ph}px). Use 150 dpi ou exporte o SVG.`); return; }
   msg("Gerando PNG…");
