@@ -127,11 +127,19 @@ Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e su
 - O painel "Comando equivalente na skill" mostra os comandos dos scripts com os mesmos parâmetros.
 - Para editar: altere `app/estudio.src.html` e rode `python3 app/montar.py` (embute as fontes de `app/fontes/`).
 
+## Apresentação final: mockup 3D (Magnific ou Affinity)
+
+O modelo aprovado é sempre apresentado em mockup 3D fotorrealista, nunca só no mockup vetorial.
+- **Magnific (padrão, quando o conector está ativo):** exporte a estampa final em PNG (~2000 px, pelo Estúdio ou `exportar_png.js`), suba com `creations_request_upload` → PUT → `creations_finalize_upload`, e gere com `images_generate` usando a estampa como referência `image`, `aspectRatio` 4:5, `count` 3. Prompt base: "Mockup 3D fotorrealista de [modelo] de [tecido], estampa [full print/localizada] idêntica à imagem de referência, sem alterar cores, textos ([textos]) nem elementos. [Manequim invisível / modelo vestindo], vista [frontal/3/4], caimento e dobras realistas, fundo de estúdio [cor], iluminação suave". Confira cada resultado com `creations_read` e descarte os que mudarem texto ou cor.
+- **Affinity (manual, sem conector):** use um template PSD/Affinity de mockup com objeto inteligente/camada de deslocamento; troque a camada da arte pelo PNG final, aplique o mapa de deslocamento e exporte JPG 2000 px.
+- A IA pode simplificar detalhes miúdos: para arquivo de produção vale sempre o vetor/PNG original, o mockup é só apresentação.
+
 ## Entregáveis (checklist final)
 - [ ] Mapa de identidade + 3 palavras-chave
 - [ ] 3 conceitos
 - [ ] Arte SVG (frente, costas, manga)
 - [ ] Sistema de peças (principal + básica, no mínimo)
+- [ ] Mockup 3D fotorrealista do modelo final (Magnific ou Affinity)
 - [ ] Mockup e post (e grid da coleção, se houver várias versões)
 - [ ] Ficha técnica
 - [ ] Arquivos de produção (PNG em tamanho real ou moldes por tamanho)
