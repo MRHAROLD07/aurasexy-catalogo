@@ -124,12 +124,13 @@ Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e su
 
 `app/estudio-camisas.html` é um app de uma página: formulário (identidade, cores, símbolo, modelo, aplicação, apresentação) com prévia ao vivo e download em PNG/SVG. Formatos: estampa (PNG em cm + dpi), mockup frente/costas, post feed 1080x1350, story 1080x1920, grid de coleção e **3D giratório** (arraste para girar, botões Frente/Costas, PNG 1080x1350; usa three.js r128 via cdnjs, precisa de internet). Abre direto no navegador, sem instalar nada; as fontes já vão embutidas.
 - Use para briefing ao vivo com o cliente ou para gerar variações rápidas; refine o final com os scripts.
+- **Mockup realista (dentro do app):** fotos reais de peças brancas (`app/fotos/*.webp`, geradas no Magnific e recortadas) recebem a estampa pixel a pixel, deformada pelas dobras e com as sombras/brilhos do tecido. Fiel à arte (nada é redesenhado por IA). Vistas: regata e camiseta com frente, 3/4 e costas; polo, baby look, manga longa e oversized de frente. Para novos ângulos: gere a peça branca lisa em manequim invisível no Magnific, remova o fundo, salve em `app/fotos/<modelo>_<vista>.webp` (altura 1100 px) e rode `montar.py`.
 - O painel "Comando equivalente na skill" mostra os comandos dos scripts com os mesmos parâmetros.
 - Para editar: altere `app/estudio.src.html` e rode `python3 app/montar.py` (embute as fontes de `app/fontes/`).
 
 ## Apresentação final: mockup 3D (Magnific ou Affinity)
 
-O modelo aprovado é sempre apresentado em mockup 3D fotorrealista, nunca só no mockup vetorial.
+O modelo aprovado é sempre apresentado em mockup 3D fotorrealista, nunca só no mockup vetorial. Primeira opção: o **Mockup realista do Estúdio** (fiel à estampa, sem custo). O Magnific gerando a peça inteira por IA é para cenas/lifestyle, e sempre conferindo textos e cores.
 - **Magnific (padrão, quando o conector está ativo):** exporte a estampa final em PNG (~2000 px, pelo Estúdio ou `exportar_png.js`), suba com `creations_request_upload` → PUT → `creations_finalize_upload`, e gere com `images_generate` usando a estampa como referência `image`, `aspectRatio` 4:5, `count` 3. Prompt base: "Mockup 3D fotorrealista de [modelo] de [tecido], estampa [full print/localizada] idêntica à imagem de referência, sem alterar cores, textos ([textos]) nem elementos. [Manequim invisível / modelo vestindo], vista [frontal/3/4], caimento e dobras realistas, fundo de estúdio [cor], iluminação suave". Confira cada resultado com `creations_read` e descarte os que mudarem texto ou cor.
 - **Affinity (manual, sem conector):** use um template PSD/Affinity de mockup com objeto inteligente/camada de deslocamento; troque a camada da arte pelo PNG final, aplique o mapa de deslocamento e exporte JPG 2000 px.
 - A IA pode simplificar detalhes miúdos: para arquivo de produção vale sempre o vetor/PNG original, o mockup é só apresentação.

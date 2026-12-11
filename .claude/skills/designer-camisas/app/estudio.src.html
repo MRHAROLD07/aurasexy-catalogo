@@ -72,7 +72,8 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
     <h2>1. O que você quer gerar</h2>
     <div class="seg" id="saida">
       <button type="button" data-v="estampa">Estampa</button>
-      <button type="button" data-v="mockup">Mockup</button>
+      <button type="button" data-v="realista">Mockup realista</button>
+      <button type="button" data-v="mockup">Mockup vetor</button>
       <button type="button" data-v="feed">Post feed</button>
       <button type="button" data-v="story">Story</button>
       <button type="button" data-v="grid">Coleção</button>
@@ -113,6 +114,12 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
     </div>
     <label for="costas">Costas</label>
     <select id="costas"><option value="nao">Não mostrar</option><option value="padrao">Padronagem / lisa (sem título)</option><option value="igual">Igual à frente</option></select>
+  </section>
+
+  <section class="grp" id="vistaBox">
+    <h2>Vista do mockup realista</h2>
+    <div class="seg" id="vista"><button type="button" data-v="frente">Frente</button><button type="button" data-v="34">3/4</button><button type="button" data-v="costas">Costas</button><button type="button" data-v="duas">Frente + costas</button></div>
+    <p class="sub" id="vistaNota" style="margin:8px 0 0;font-size:13px"></p>
   </section>
 
   <section class="grp" id="apres">
@@ -178,7 +185,7 @@ const SIL = {
 };
 const AREAS = {full:[110,100,280,350],a4:[145,100,210,297],medio:[150,100,200,200],peito:[285,110,90,90]};
 const AREA_COSTAS = [110,110,280,380];
-const EXEMPLO = {saida:"feed",projeto:"bloco-alpha-2026",titulo:"ALPHA",titulo2:"FOLIA",tagline:"RECIFE 2026 · 1ª EDIÇÃO",paleta:"neon",cores:PALETAS.neon.slice(),seed:7,modelo:"regata",aplic:"full",cor:"#111111",area:"a4",costas:"nao",fundo:"#19E36B",palavra:"ABADÁ",topo:"BLOCO ALPHA 2026",rodape:"SÁBADO · 14 DE FEVEREIRO",rotulos:"SEXTA, SÁBADO, DOMINGO, SEGUNDA, TERÇA, QUARTA",marca:"PACK ABADÁ",cm:"53",dpi:"150",transp:false,logo:""};
+const EXEMPLO = {saida:"realista",vista:"frente",projeto:"bloco-alpha-2026",titulo:"ALPHA",titulo2:"FOLIA",tagline:"RECIFE 2026 · 1ª EDIÇÃO",paleta:"neon",cores:PALETAS.neon.slice(),seed:7,modelo:"regata",aplic:"full",cor:"#111111",area:"a4",costas:"nao",fundo:"#19E36B",palavra:"ABADÁ",topo:"BLOCO ALPHA 2026",rodape:"SÁBADO · 14 DE FEVEREIRO",rotulos:"SEXTA, SÁBADO, DOMINGO, SEGUNDA, TERÇA, QUARTA",marca:"PACK ABADÁ",cm:"53",dpi:"150",transp:false,logo:""};
 let S;
 try{ S = Object.assign({}, EXEMPLO, JSON.parse(localStorage.getItem("estudio-camisas")||"{}")); }catch(e){ S = Object.assign({}, EXEMPLO); }
 const $ = id => document.getElementById(id);
@@ -323,7 +330,8 @@ function preencher(){
 }
 function logoUI(){ $("logoPrev").hidden = false; $("logoPrev").classList.toggle("hide",!S.logo); $("logoOff").classList.toggle("hide",!S.logo); if(S.logo) $("logoPrev").src = S.logo; }
 function sync(){
-  segs("saida","saida"); segs("aplic","aplic");
+  segs("saida","saida"); segs("aplic","aplic"); segs("vista","vista");
+  $("vistaBox").classList.toggle("hide", S.saida!=="realista");
   $("pals").querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-pressed",String(S.paleta===b.dataset.p)));
   const sd = S.saida;
   $("apres").classList.toggle("hide", sd==="estampa"||sd==="3d");
@@ -342,6 +350,7 @@ function tamanhoPng(r){
 function render(){
   const e3 = S.saida==="3d";
   $("view").classList.toggle("hide", e3); $("v3d").classList.toggle("hide", !e3); $("bSvg").disabled = e3;
+  if(S.saida==="realista"){ $("bSvg").disabled = false; realista(); return; }
   if(e3){ $("info").innerHTML = `<b>${esc(S.projeto)}_3d</b> · PNG 1080×1350px`; atualizar3D(); return; }
   const r = montar(S);
   $("view").innerHTML = svgDoc(r,true);
@@ -352,6 +361,66 @@ function render(){
   cmd.push(`python3 scripts/gerar_estampa_festiva.py --titulo "${S.titulo}"${S.titulo2?` --titulo2 "${S.titulo2}"`:""}${S.tagline?` --tagline "${S.tagline}"`:""} --cores "${S.cores.join(",")}"${S.logo?" --protagonista simbolo.png":""} --seed ${S.seed} --padrao-saida manga.svg --saida estampa.svg`);
   if(S.saida!=="estampa"&&S.saida!=="grid") cmd.push(`python3 scripts/mockup_camisa.py --arte estampa.svg${S.costas==="padrao"?" --costas manga.svg":S.costas==="igual"?" --costas estampa.svg":""} --modelo ${S.modelo}${S.aplic==="full"?" --fullprint":` --cor "${S.cor}" --area ${S.area}`} --fundo "${S.fundo}"${S.palavra?` --fundo-texto "${S.palavra}"`:""}${S.topo?` --titulo "${S.topo}"`:""}${S.rodape?` --rodape "${S.rodape}"`:""} --formato ${S.saida==="mockup"?"livre":S.saida} --saida ${r.nome}.svg`);
   $("cmd").textContent = cmd.join("\n\n");
+}
+
+/* ---------- mockup realista (foto + estampa aplicada pixel a pixel) ---------- */
+const FOTOS = %%FOTOS%%;
+const R = {cache:{}, fila:0, ultimo:null};
+async function prepFoto(k){
+  if(R.cache[k]) return R.cache[k];
+  const img = new Image(); img.src = FOTOS[k]; await img.decode();
+  const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d"); cx.drawImage(img,0,0); const d = cx.getImageData(0,0,w,h).data;
+  const L = new Float32Array(w*h), hist = new Uint32Array(256); let bx=w, by=h, bx2=0, by2=0;
+  for(let i=0;i<w*h;i++){ const a = d[i*4+3]; const l = .299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; L[i] = l;
+    if(a>200){ hist[l|0]++; const x=i%w, y=(i/w)|0; if(x<bx)bx=x; if(x>bx2)bx2=x; if(y<by)by=y; if(y>by2)by2=y; } }
+  let tot = 0; for(const v of hist) tot += v; let acc = 0, ref = 250; for(let v=0; v<256; v++){ acc += hist[v]; if(acc >= tot*.92){ ref = v; break; } }
+  return R.cache[k] = {w,h,d,L,ref,bx,by,bw:bx2-bx,bh:by2-by};
+}
+async function vestir(k, costas){
+  const f = await prepFoto(k), {w,h,d,L,ref} = f;
+  const pc = document.createElement("canvas"); pc.width = w; pc.height = h; const px = pc.getContext("2d");
+  px.fillStyle = S.aplic==="full" ? S.cores[0] : S.cor; px.fillRect(0,0,w,h);
+  const tex = await texCanvas(texSVG(S, costas)), sc = Math.max(f.bw/W, f.bh/H);
+  px.drawImage(tex, f.bx+(f.bw-W*sc)/2, f.by-H*sc*.02, W*sc, H*sc);
+  const P = px.getImageData(0,0,w,h).data, out = px.createImageData(w,h), o = out.data, K = .09;
+  for(let y=2; y<h-2; y++) for(let x=2; x<w-2; x++){
+    const i = y*w+x, a = d[i*4+3]; if(!a) continue;
+    const gx = L[i+2]-L[i-2], gy = L[i+2*w]-L[i-2*w];
+    const sx = Math.min(w-1,Math.max(0,Math.round(x+gx*K))), sy = Math.min(h-1,Math.max(0,Math.round(y+gy*K))), j = (sy*w+sx)*4;
+    const c = 1 + (L[i]/ref - 1)*2.1, m = Math.pow(Math.min(Math.max(c,.2),1),1.2);
+    const lp = .3*P[j]+.59*P[j+1]+.11*P[j+2], esc3 = lp<90 ? (90-lp)/90 : 0;
+    const hl = Math.max(0,c-1)*170 + Math.max(0,c-.86)*70*esc3;
+    o[i*4] = P[j]*m+hl; o[i*4+1] = P[j+1]*m+hl; o[i*4+2] = P[j+2]*m+hl; o[i*4+3] = a;
+  }
+  px.putImageData(out,0,0);
+  return {url: pc.toDataURL("image/png"), w, h};
+}
+async function realista(){
+  const meu = ++R.fila; await new Promise(ok=>setTimeout(ok,150)); if(meu!==R.fila) return;
+  const m = S.modelo, tem = v => !!FOTOS[`${m}_${v}`];
+  let vistas = S.vista==="duas" ? ["frente","costas"] : [S.vista], nota = "";
+  if(vistas.some(v=>!tem(v))){ nota = "Este modelo tem foto só de frente; 3/4 e costas existem para regata e camiseta."; vistas = ["frente"]; }
+  $("vistaNota").textContent = nota;
+  msg("Montando o mockup realista…");
+  try{
+    const imgs = await Promise.all(vistas.map(v=>vestir(`${m}_${v}`, v==="costas")));
+    if(meu!==R.fila) return;
+    const LW = 1080, LH = 1350, k = 1, corTxt = lum(S.fundo)>.55 ? "#1a1a1a" : "#ffffff";
+    let sv = `<rect width="100%" height="100%" fill="${S.fundo}"/>` + palavraFundo(S.palavra,LW,LH,S.fundo) + textos(LW,LH,k,S,corTxt);
+    const alt = LH*(imgs.length>1 ? .58 : .66), topo = S.topo ? 120 : 60, livre = LH - topo - (S.rodape ? 190 : 60);
+    const hh = Math.min(alt, livre), larg = imgs.map(g=>g.w*hh/g.h), gap = 30, total = larg.reduce((a,b)=>a+b,0)+gap*(imgs.length-1);
+    const esc2 = Math.min(1, (LW-60)/total); let x = (LW-total*esc2)/2; const yy = topo + (livre-hh*esc2)/2;
+    imgs.forEach((g,i)=>{ const ww = larg[i]*esc2, h2 = hh*esc2;
+      sv += `<ellipse cx="${f1(x+ww/2)}" cy="${f1(yy+h2*.985)}" rx="${f1(ww*.42)}" ry="${f1(h2*.025)}" fill="#000" opacity=".22"/>`;
+      sv += `<image href="${g.url}" x="${f1(x)}" y="${f1(yy)}" width="${f1(ww)}" height="${f1(h2)}"/>`;
+      if(imgs.length>1) sv += `<text x="${f1(x+ww/2)}" y="${f1(yy+h2+34)}" text-anchor="middle" font-family="${FONTE2}" font-size="18" font-weight="800" letter-spacing="4" fill="${corTxt}" opacity=".7">${vistas[i]==="costas"?"COSTAS":"FRENTE"}</text>`;
+      x += ww + gap*esc2; });
+    R.ultimo = {w:LW, h:LH, svg:sv, nome:`${S.projeto}_mockup-realista`};
+    $("view").innerHTML = svgDoc(R.ultimo, true);
+    $("info").innerHTML = `<b>${esc(R.ultimo.nome)}</b> · PNG 1080×1350px · estampa aplicada sem alteração`;
+    msg("Mockup realista pronto. A estampa é a sua arte original, só deformada pelas dobras do tecido.");
+  }catch(e){ msg("Não deu para montar o mockup realista."); }
 }
 
 /* ---------- 3D ---------- */
@@ -467,10 +536,11 @@ async function salvar(nome, blob){
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); msg(`${nome} gerado. Se não baixou, clique com o botão direito (ou segure) na miniatura abaixo e salve.`); }
   catch(e){ msg("Não deu para baixar aqui. Salve pela miniatura."); }
 }
-$("bSvg").onclick = () => { const r = montar(S); salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
+$("bSvg").onclick = () => { const r = S.saida==="realista" ? R.ultimo : montar(S); if(!r) return; salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
 $("bPng").onclick = async () => {
   if(S.saida==="3d"){ exportar3D(); return; }
-  const r = montar(S), [pw,ph] = tamanhoPng(r);
+  const r = S.saida==="realista" ? R.ultimo : montar(S); if(!r){ msg("Aguarde o mockup terminar de montar."); return; }
+  const [pw,ph] = S.saida==="realista" ? [1080,1350] : tamanhoPng(r);
   if(pw*ph > 16e6){ msg(`Grande demais para o navegador (${pw}×${ph}px). Use 150 dpi ou exporte o SVG.`); return; }
   msg("Gerando PNG…");
   const url = URL.createObjectURL(new Blob([svgDoc(r,false)],{type:"image/svg+xml"}));
