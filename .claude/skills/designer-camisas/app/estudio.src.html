@@ -46,7 +46,6 @@ input[type=text],select{width:100%;font:16px system-ui,sans-serif;padding:9px 10
 .bar .info b{color:var(--ink)}
 .view{position:relative;padding:24px;min-height:0;display:flex;align-items:center;justify-content:center}
 #v3d{padding:0;cursor:grab;touch-action:pan-y}
-#v3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
 .ctl3d{position:absolute;top:12px;left:12px;z-index:1;display:flex;gap:6px}
 .ctl3d .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .dica{position:absolute;bottom:8px;width:100%;text-align:center;margin:0;font-size:13px;color:#fff;text-shadow:0 1px 3px #0008;pointer-events:none}
@@ -118,7 +117,7 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
 
   <section class="grp" id="vistaBox">
     <h2>Vista do mockup realista</h2>
-    <div class="seg" id="vista"><button type="button" data-v="frente">Frente</button><button type="button" data-v="34">3/4</button><button type="button" data-v="costas">Costas</button><button type="button" data-v="duas">Frente + costas</button></div>
+    <div class="seg" id="vista"><button type="button" data-v="frente">Frente</button><button type="button" data-v="34">3/4</button><button type="button" data-v="lado">Lado</button><button type="button" data-v="costas">Costas</button><button type="button" data-v="duas">Frente + costas</button></div>
     <p class="sub" id="vistaNota" style="margin:8px 0 0;font-size:13px"></p>
   </section>
 
@@ -156,12 +155,11 @@ details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);bor
     <button type="button" class="btn pri" id="bPng">Baixar PNG</button>
   </div>
   <div class="view" id="view"></div>
-  <div class="view hide" id="v3d"><div class="ctl3d"><button type="button" class="chip" id="g3Frente">Frente</button><button type="button" class="chip" id="g3Costas">Costas</button><button type="button" class="chip" id="g3Auto" aria-pressed="true">Girar</button></div><p class="dica">Arraste para girar</p></div>
+  <div class="view hide" id="v3d" tabindex="0" aria-label="Mockup 3D giratório. Use as setas para girar."><div class="ctl3d"><button type="button" class="chip" id="g3Frente">Frente</button><button type="button" class="chip" id="g3Costas">Costas</button><button type="button" class="chip" id="g3Auto" aria-pressed="true">Girar</button></div><p class="dica">Arraste para girar</p></div>
   <div class="foot" id="foot"><span id="msg">Exemplo carregado. Troque o título e as cores para começar.</span><img id="ultimo" class="hide" alt="Último PNG gerado"></div>
 </section>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const FONTE = "'Lilita One','Arial Black',Impact,sans-serif";
@@ -334,7 +332,7 @@ function sync(){
   $("vistaBox").classList.toggle("hide", S.saida!=="realista");
   $("pals").querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-pressed",String(S.paleta===b.dataset.p)));
   const sd = S.saida;
-  $("apres").classList.toggle("hide", sd==="estampa"||sd==="3d");
+  $("apres").classList.toggle("hide", sd==="estampa");
   $("gridOpts").classList.toggle("hide", sd!=="grid");
   $("expOpts").classList.toggle("hide", sd!=="estampa");
   $("localOpts").classList.toggle("hide", S.aplic!=="local");
@@ -349,9 +347,9 @@ function tamanhoPng(r){
 }
 function render(){
   const e3 = S.saida==="3d";
-  $("view").classList.toggle("hide", e3); $("v3d").classList.toggle("hide", !e3); $("bSvg").disabled = e3;
+  $("view").classList.toggle("hide", e3); $("v3d").classList.toggle("hide", !e3); $("bSvg").disabled = false;
   if(S.saida==="realista"){ $("bSvg").disabled = false; realista(); return; }
-  if(e3){ $("info").innerHTML = `<b>${esc(S.projeto)}_3d</b> · PNG 1080×1350px`; atualizar3D(); return; }
+  if(e3){ $("info").innerHTML = `<b>${esc(S.projeto)}_3d</b> · PNG 1080×1350px do ângulo atual`; atualizar3D(); return; }
   const r = montar(S);
   $("view").innerHTML = svgDoc(r,true);
   const [pw,ph] = tamanhoPng(r);
@@ -366,23 +364,26 @@ function render(){
 /* ---------- mockup realista (foto + estampa aplicada pixel a pixel) ---------- */
 const FOTOS = %%FOTOS%%;
 const R = {cache:{}, fila:0, ultimo:null};
-async function prepFoto(k){
-  if(R.cache[k]) return R.cache[k];
+async function prepFoto(k, esp){
+  const ck = k + (esp ? "|e" : ""); if(R.cache[ck]) return R.cache[ck];
   const img = new Image(); img.src = FOTOS[k]; await img.decode();
   const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-  const cx = cv.getContext("2d"); cx.drawImage(img,0,0); const d = cx.getImageData(0,0,w,h).data;
+  const cx = cv.getContext("2d"); if(esp){ cx.translate(w,0); cx.scale(-1,1); } cx.drawImage(img,0,0); const d = cx.getImageData(0,0,w,h).data;
   const L = new Float32Array(w*h), hist = new Uint32Array(256); let bx=w, by=h, bx2=0, by2=0;
   for(let i=0;i<w*h;i++){ const a = d[i*4+3]; const l = .299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]; L[i] = l;
     if(a>200){ hist[l|0]++; const x=i%w, y=(i/w)|0; if(x<bx)bx=x; if(x>bx2)bx2=x; if(y<by)by=y; if(y>by2)by2=y; } }
   let tot = 0; for(const v of hist) tot += v; let acc = 0, ref = 250; for(let v=0; v<256; v++){ acc += hist[v]; if(acc >= tot*.92){ ref = v; break; } }
-  return R.cache[k] = {w,h,d,L,ref,bx,by,bw:bx2-bx,bh:by2-by};
+  return R.cache[ck] = {w,h,d,L,ref,bx,by,bw:bx2-bx,bh:by2-by};
 }
-async function vestir(k, costas){
-  const f = await prepFoto(k), {w,h,d,L,ref} = f;
+async function vestir(k, costas, opt={}){
+  const f = await prepFoto(k, opt.esp), {w,h,d,L,ref} = f;
   const pc = document.createElement("canvas"); pc.width = w; pc.height = h; const px = pc.getContext("2d");
   px.fillStyle = S.aplic==="full" ? S.cores[0] : S.cor; px.fillRect(0,0,w,h);
-  const tex = await texCanvas(texSVG(S, costas)), sc = Math.max(f.bw/W, f.bh/H);
-  px.drawImage(tex, f.bx+(f.bw-W*sc)/2, f.by-H*sc*.02, W*sc, H*sc);
+  const tf = opt.tf || (!costas || opt.pan ? await texCanvas(texSVG(S,false)) : null), tc = opt.tc || (costas || opt.pan ? await texCanvas(texSVG(S,true)) : null);
+  if(opt.pan){ const sc = f.bh/H, u = W*sc, cx0 = f.bx+f.bw/2, y0 = f.by-H*sc*.02;
+    for(const p of opt.pan){ const tex = p.c ? tc : tf; let [s0,s1] = p.s, [d0,d1] = p.d; if(opt.esp){ [s0,s1] = [1-s1,1-s0]; [d0,d1] = [-d1,-d0]; }
+      px.drawImage(tex, s0*tex.width, 0, (s1-s0)*tex.width, tex.height, cx0+d0*u, y0, (d1-d0)*u, H*sc); } }
+  else { const tex = costas ? tc : tf, sc = Math.max(f.bw/W, f.bh/H); px.drawImage(tex, f.bx+(f.bw-W*sc)/2, f.by-H*sc*.02, W*sc, H*sc); }
   const P = px.getImageData(0,0,w,h).data, out = px.createImageData(w,h), o = out.data, K = .09;
   for(let y=2; y<h-2; y++) for(let x=2; x<w-2; x++){
     const i = y*w+x, a = d[i*4+3]; if(!a) continue;
@@ -394,17 +395,17 @@ async function vestir(k, costas){
     o[i*4] = P[j]*m+hl; o[i*4+1] = P[j+1]*m+hl; o[i*4+2] = P[j+2]*m+hl; o[i*4+3] = a;
   }
   px.putImageData(out,0,0);
-  return {url: pc.toDataURL("image/png"), w, h};
+  return {cv: pc, w, h};
 }
 async function realista(){
   const meu = ++R.fila; await new Promise(ok=>setTimeout(ok,150)); if(meu!==R.fila) return;
   const m = S.modelo, tem = v => !!FOTOS[`${m}_${v}`];
   let vistas = S.vista==="duas" ? ["frente","costas"] : [S.vista], nota = "";
-  if(vistas.some(v=>!tem(v))){ nota = "Este modelo tem foto só de frente; 3/4 e costas existem para regata e camiseta."; vistas = ["frente"]; }
+  if(vistas.some(v=>!tem(v))){ nota = "Este modelo ainda não tem foto dessa vista; mostrando a frente."; vistas = ["frente"]; }
   $("vistaNota").textContent = nota;
   msg("Montando o mockup realista…");
   try{
-    const imgs = await Promise.all(vistas.map(v=>vestir(`${m}_${v}`, v==="costas")));
+    const imgs = await Promise.all(vistas.map(async v=>{ const g = GIRO.find(x=>x.v===v && !x.esp), r = await vestir(`${m}_${v}`, !!g.c, {pan:g.pan}); r.url = r.cv.toDataURL("image/png"); return r; }));
     if(meu!==R.fila) return;
     const LW = 1080, LH = 1350, k = 1, corTxt = lum(S.fundo)>.55 ? "#1a1a1a" : "#ffffff";
     let sv = `<rect width="100%" height="100%" fill="${S.fundo}"/>` + palavraFundo(S.palavra,LW,LH,S.fundo) + textos(LW,LH,k,S,corTxt);
@@ -423,8 +424,7 @@ async function realista(){
   }catch(e){ msg("Não deu para montar o mockup realista."); }
 }
 
-/* ---------- 3D ---------- */
-const T3 = {ok: typeof THREE!=="undefined"};
+/* ---------- textura da peça ---------- */
 function texSVG(o, costas){
   const full = o.aplic==="full", modoC = o.costas==="igual" ? "full" : "padrao";
   let s;
@@ -442,88 +442,75 @@ async function texCanvas(svg){
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 1147;
   cv.getContext("2d").drawImage(img,0,0,1024,1147); URL.revokeObjectURL(url); return cv;
 }
-function malha(modelo){
-  const GX = 200, GY = Math.round(GX*H/W), sx = W/(GX-1), sy = H/(GY-1);
-  const mc = document.createElement("canvas"); mc.width = GX; mc.height = GY;
-  const mx = mc.getContext("2d"); mx.scale((GX-1)/W,(GY-1)/H); mx.translate(.5*W/(GX-1),.5*H/(GY-1)); mx.fill(new Path2D(SIL[modelo].c));
-  const px = mx.getImageData(0,0,GX,GY).data, idx = (i,j)=>j*GX+i, inn = new Uint8Array(GX*GY), d = new Float32Array(GX*GY);
-  for(let k=0;k<GX*GY;k++){ inn[k] = px[k*4+3]>127 ? 1 : 0; d[k] = inn[k] ? 1e9 : 0; }
-  const R2 = Math.SQRT2;
-  for(let j=0;j<GY;j++) for(let i=0;i<GX;i++){ const k=idx(i,j); if(!inn[k]) continue; let v=d[k];
-    if(i>0) v=Math.min(v,d[k-1]+1); if(j>0){ v=Math.min(v,d[k-GX]+1); if(i>0) v=Math.min(v,d[k-GX-1]+R2); if(i<GX-1) v=Math.min(v,d[k-GX+1]+R2); } d[k]=v; }
-  for(let j=GY-1;j>=0;j--) for(let i=GX-1;i>=0;i--){ const k=idx(i,j); if(!inn[k]) continue; let v=d[k];
-    if(i<GX-1) v=Math.min(v,d[k+1]+1); if(j<GY-1){ v=Math.min(v,d[k+GX]+1); if(i<GX-1) v=Math.min(v,d[k+GX+1]+R2); if(i>0) v=Math.min(v,d[k+GX-1]+R2); } d[k]=v; }
-  const A = 40, D = 75, pos = [], uvF = [], uvC = [], zz = [];
-  for(let j=0;j<GY;j++) for(let i=0;i<GX;i++){ const k=idx(i,j), x=i*sx, y=j*sy;
-    const dist = inn[k] ? Math.max(0,(d[k]-1))*sx : 0, t = Math.min(dist,D)/D;
-    let z = A*Math.sqrt(t) + 14*t*Math.cos((x-250)/320) + (t>.15 ? 1.6*Math.sin(x*.045+y*.018)*Math.sin(y*.03) : 0);
-    pos.push(x, y); zz.push(z); }
-  const borda = new Uint8Array(GX*GY);
-  for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(inn[k] && (!inn[k-1]||!inn[k+1]||!inn[k-GX]||!inn[k+GX])) borda[k]=1; }
-  for(let it=0;it<6;it++){ const nz = zz.slice();
-    for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(!inn[k]||borda[k]) continue; let sm=0,n=0;
-      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const q=k+dj*GX+di; if(inn[q]){ sm+=zz[q]; n++; } } nz[k]=sm/n; }
-    for(let k=0;k<GX*GY;k++) zz[k]=nz[k]; }
-  for(let it=0;it<4;it++){ const np = pos.slice();
-    for(let j=1;j<GY-1;j++) for(let i=1;i<GX-1;i++){ const k=idx(i,j); if(!borda[k]) continue; let ax=0,ay=0,n=0;
-      for(let dj=-1;dj<=1;dj++) for(let di=-1;di<=1;di++){ const q=k+dj*GX+di; if(borda[q]){ ax+=pos[q*2]; ay+=pos[q*2+1]; n++; } }
-      np[k*2]=ax/n; np[k*2+1]=ay/n; }
-    for(let k=0;k<pos.length;k++) pos[k]=np[k]; }
-  for(let k=0;k<GX*GY;k++){ const x=pos[k*2], y=pos[k*2+1]; uvF.push(x/W,1-y/H); uvC.push(1-x/W,1-y/H); pos[k*2]=x-250; pos[k*2+1]=280-y; }
-  const iF = [], iC = [];
-  for(let j=0;j<GY-1;j++) for(let i=0;i<GX-1;i++){ const a=idx(i,j), b=a+1, c=a+GX, e=c+1;
-    if(inn[a]&&inn[b]&&inn[c]&&inn[e]){ iF.push(a,c,b, b,c,e); iC.push(a,b,c, b,e,c); } }
-  const geo = (sinal, uv, ind) => { const g = new THREE.BufferGeometry(), P = new Float32Array(GX*GY*3);
-    for(let k=0;k<GX*GY;k++){ P[k*3]=pos[k*2]; P[k*3+1]=pos[k*2+1]; P[k*3+2]=sinal*zz[k]; }
-    g.setAttribute("position", new THREE.BufferAttribute(P,3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv,2)); g.setIndex(ind); g.computeVertexNormals(); return g; };
-  return [geo(1,uvF,iF), geo(-1,uvC,iC)];
+/* ---------- 3D giratório realista (8 fotos, 1 a cada 45°) ---------- */
+const GIRO = [
+  {v:"frente"},
+  {v:"34", pan:[{s:[0,1],d:[-.5,.3]},{c:1,s:[0,.3],d:[.3,.6]}]},
+  {v:"lado", pan:[{s:[.68,1],d:[-.55,0]},{c:1,s:[0,.4],d:[0,.55]}]},
+  {v:"34costas", c:1, pan:[{c:1,s:[0,1],d:[-.3,.5]},{s:[.7,1],d:[-.6,-.3]}]},
+  {v:"costas", c:1}
+];
+[3,2,1].forEach(i=>GIRO.push(Object.assign({}, GIRO[i], {esp:1})));
+const T3 = {ang:0, alvo:null, auto:!matchMedia("(prefers-reduced-motion: reduce)").matches, q:[], els:[], fila:0, ini:false, urls:[], vis:""};
+function cenaBase(){
+  const LW = 1080, LH = 1350, corTxt = lum(S.fundo)>.55 ? "#1a1a1a" : "#ffffff";
+  const topo = S.topo ? 120 : 60, livre = LH - topo - (S.rodape ? 190 : 60), hh = Math.min(LH*.66, livre), yy = topo + (livre-hh)/2;
+  return {LW, LH, hh, yy, svg:`<rect width="100%" height="100%" fill="${S.fundo}"/>` + palavraFundo(S.palavra,LW,LH,S.fundo) + textos(LW,LH,1,S,corTxt)};
 }
-function init3D(){
-  if(T3.r) return true;
-  if(!T3.ok){ $("v3d").querySelector(".dica").textContent = "Não foi possível carregar o 3D (sem conexão com a biblioteca)."; return false; }
-  const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(Math.min(devicePixelRatio,2));
-  $("v3d").prepend(r.domElement);
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28,1,10,5000); cam.position.set(0,10,1350);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x8a8a8a,.75));
-  const L1 = new THREE.DirectionalLight(0xffffff,.85); L1.position.set(-400,500,700); sc.add(L1);
-  const L2 = new THREE.DirectionalLight(0xffffff,.35); L2.position.set(500,200,-600); sc.add(L2);
-  const sh = document.createElement("canvas"); sh.width = sh.height = 128; const g2 = sh.getContext("2d"), gr = g2.createRadialGradient(64,64,4,64,64,62); gr.addColorStop(0,"rgba(0,0,0,.45)"); gr.addColorStop(1,"rgba(0,0,0,0)"); g2.fillStyle = gr; g2.fillRect(0,0,128,128);
-  const chao = new THREE.Mesh(new THREE.PlaneGeometry(520,160), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sh), transparent:true, depthWrite:false})); chao.rotation.x = -Math.PI/2; chao.position.y = -310; sc.add(chao);
-  const grp = new THREE.Group(); sc.add(grp);
-  Object.assign(T3,{r,sc,cam,grp,rot:0,alvo:null,auto:true,t0:performance.now()});
+function sombra(b, q){ const ww = q.w*b.hh/q.h; return `<ellipse cx="${b.LW/2}" cy="${f1(b.yy+b.hh*.985)}" rx="${f1(ww*.42)}" ry="${f1(b.hh*.025)}" fill="#000" opacity=".22"/>`; }
+function imgQ(b, q, href, extra){ const ww = q.w*b.hh/q.h; return `<image href="${href}" x="${f1((b.LW-ww)/2)}" y="${f1(b.yy)}" width="${f1(ww)}" height="${f1(b.hh)}"${extra||""}/>`; }
+function initGiro(){
+  if(T3.ini) return; T3.ini = true;
   const v = $("v3d"); let arr = null;
-  v.addEventListener("pointerdown", e=>{ if(e.target.closest(".ctl3d")) return; arr = {x:e.clientX, r:T3.rot}; T3.auto = false; T3.alvo = null; $("g3Auto").setAttribute("aria-pressed","false"); v.setPointerCapture(e.pointerId); });
-  v.addEventListener("pointermove", e=>{ if(arr) T3.rot = arr.r + (e.clientX-arr.x)*.012; });
-  v.addEventListener("pointerup", ()=>{ arr = null; });
-  $("g3Frente").onclick = ()=>{ T3.auto=false; T3.alvo = Math.round(T3.rot/(2*Math.PI))*2*Math.PI; $("g3Auto").setAttribute("aria-pressed","false"); };
-  $("g3Costas").onclick = ()=>{ T3.auto=false; T3.alvo = Math.round((T3.rot-Math.PI)/(2*Math.PI))*2*Math.PI+Math.PI; $("g3Auto").setAttribute("aria-pressed","false"); };
-  $("g3Auto").onclick = ()=>{ T3.auto=!T3.auto; T3.alvo=null; $("g3Auto").setAttribute("aria-pressed",String(T3.auto)); };
-  const ro = new ResizeObserver(()=>{ const w=v.clientWidth, h=v.clientHeight; if(!w||!h) return; r.setSize(w,h,false); cam.aspect=w/h; cam.position.z = 1350*Math.max(1,.8/cam.aspect); cam.updateProjectionMatrix(); }); ro.observe(v);
-  const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const loop = ()=>{ requestAnimationFrame(loop); if(v.classList.contains("hide")) return;
-    if(T3.auto && !reduz) T3.rot += .006; if(T3.alvo!==null){ T3.rot += (T3.alvo-T3.rot)*.12; if(Math.abs(T3.alvo-T3.rot)<.002) T3.alvo=null; }
-    grp.rotation.y = T3.rot; grp.rotation.x = .04; r.render(sc,cam); };
-  loop(); return true;
+  const parar = () => { T3.auto = false; T3.alvo = null; $("g3Auto").setAttribute("aria-pressed","false"); };
+  v.addEventListener("pointerdown", e=>{ if(e.target.closest(".ctl3d")) return; arr = {x:e.clientX, a:T3.ang}; parar(); v.setPointerCapture(e.pointerId); });
+  v.addEventListener("pointermove", e=>{ if(arr) T3.ang = arr.a - (e.clientX-arr.x)*.45; });
+  const soltar = ()=>{ if(arr){ arr = null; T3.alvo = Math.round(T3.ang/45)*45; } };
+  v.addEventListener("pointerup", soltar); v.addEventListener("pointercancel", soltar);
+  v.addEventListener("keydown", e=>{ if(e.key==="ArrowLeft"||e.key==="ArrowRight"){ e.preventDefault(); parar(); T3.alvo = Math.round(T3.ang/45)*45 + (e.key==="ArrowRight"?45:-45); } });
+  $("g3Frente").onclick = ()=>{ parar(); T3.alvo = Math.round(T3.ang/360)*360; };
+  $("g3Costas").onclick = ()=>{ parar(); T3.alvo = Math.round((T3.ang-180)/360)*360+180; };
+  $("g3Auto").onclick = ()=>{ T3.auto = !T3.auto; T3.alvo = null; $("g3Auto").setAttribute("aria-pressed",String(T3.auto)); };
+  $("g3Auto").setAttribute("aria-pressed",String(T3.auto));
+  const perto = i => { if(T3.q[i]) return i; for(let d=1; d<8; d++){ for(const j of [(i+d)%8,(i-d+8)%8]) if(T3.q[j]) return j; } return -1; };
+  const loop = ()=>{ requestAnimationFrame(loop); if(v.classList.contains("hide") || !T3.els.length) return;
+    if(T3.auto) T3.ang += .4;
+    if(T3.alvo!==null){ T3.ang += (T3.alvo-T3.ang)*.14; if(Math.abs(T3.alvo-T3.ang)<.05){ T3.ang = T3.alvo; T3.alvo = null; } }
+    const p = ((T3.ang%360)+360)%360, a0 = Math.floor(p/45)%8, fr = p/45 - Math.floor(p/45);
+    let a = perto(a0), b = perto((a0+1)%8); let t = fr<.4 ? 0 : fr>.6 ? 1 : (fr-.4)*5; t = t*t*(3-2*t);
+    if(a<0) return; if(b===a) t = 0;
+    const vis = a+"/"+b+"/"+t.toFixed(3); if(vis===T3.vis) return; T3.vis = vis;
+    T3.els.forEach((el,i)=>{ let o = 0; if(i===a) o = b>a ? 1 : 1-t; else if(i===b) o = b>a ? t : 1; el.setAttribute("opacity", o); });
+    T3.atual = t>.5 ? b : a;
+  };
+  loop();
 }
-let fila3 = 0;
 async function atualizar3D(){
-  if(!init3D()) return;
-  const meu = ++fila3; await new Promise(ok=>setTimeout(ok,120)); if(meu!==fila3) return;
+  initGiro();
+  const meu = ++T3.fila; await new Promise(ok=>setTimeout(ok,150)); if(meu!==T3.fila) return;
+  const m = S.modelo; msg("Montando o giro realista…");
   try{
-    const [cf, cc] = await Promise.all([texCanvas(texSVG(S,false)), texCanvas(texSVG(S,true))]); if(meu!==fila3) return;
-    if(T3.modelo !== S.modelo){ T3.geos = malha(S.modelo); T3.modelo = S.modelo; }
-    T3.grp.clear();
-    [[T3.geos[0],cf],[T3.geos[1],cc]].forEach(([g,cv])=>{ const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
-      T3.grp.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({map:tx, roughness:.82, metalness:0, side:THREE.DoubleSide}))); });
-    T3.sc.background = new THREE.Color(S.fundo);
-  }catch(e){ msg("Não deu para montar o 3D com essa arte."); }
+    const [tf, tc] = await Promise.all([texCanvas(texSVG(S,false)), texCanvas(texSVG(S,true))]); if(meu!==T3.fila) return;
+    const q = new Array(8).fill(null), ordem = [0,1,7,2,6,3,5,4];
+    for(const i of ordem){ const g = GIRO[i], k = `${m}_${g.v}`; if(!FOTOS[k]) continue;
+      q[i] = await vestir(k, !!g.c, {esp:g.esp, pan:g.pan, tf, tc}); if(meu!==T3.fila) return;
+      if(i===0) msg("Frente pronta, montando os outros ângulos…"); }
+    const urls = await Promise.all(q.map(r=>r ? new Promise(ok=>r.cv.toBlob(bl=>ok(URL.createObjectURL(bl)),"image/png")) : null));
+    if(meu!==T3.fila){ urls.forEach(u=>u&&URL.revokeObjectURL(u)); return; }
+    T3.urls.forEach(u=>u&&URL.revokeObjectURL(u)); T3.urls = urls; T3.q = q; T3.b = cenaBase(); T3.vis = "";
+    let sv = T3.b.svg + sombra(T3.b, q[0]);
+    q.forEach((r,i)=>{ if(r) sv += imgQ(T3.b, r, urls[i], ` data-q="${i}" opacity="0"`); });
+    const svgEl = $("v3d").querySelector("svg"); if(svgEl) svgEl.remove();
+    $("v3d").insertAdjacentHTML("afterbegin", svgDoc({w:T3.b.LW, h:T3.b.LH, svg:sv}, true));
+    T3.els = []; $("v3d").querySelectorAll("image[data-q]").forEach(el=>T3.els[+el.dataset.q] = el);
+    const n = q.filter(Boolean).length;
+    msg(n===8 ? "Giro realista pronto: 8 fotos reais com a sua estampa aplicada. Arraste para girar." : `Giro montado com ${n} ângulos (faltam fotos deste modelo).`);
+  }catch(e){ msg("Não deu para montar o giro com essa arte."); }
 }
-function exportar3D(){
-  if(!T3.r) return;
-  const {r,cam} = T3, w = r.domElement.width, h = r.domElement.height, pr = r.getPixelRatio(), asp = cam.aspect, z = cam.position.z;
-  r.setPixelRatio(1); r.setSize(1080,1350,false); cam.aspect = .8; cam.position.z = 1350; cam.updateProjectionMatrix(); r.render(T3.sc,cam);
-  r.domElement.toBlob(b=>{ r.setPixelRatio(pr); r.setSize(w/pr,h/pr,false); cam.aspect = asp; cam.position.z = z; cam.updateProjectionMatrix();
-    if(!b){ msg("Falha ao gerar o PNG do 3D."); return; } $("ultimo").src = URL.createObjectURL(b); $("ultimo").classList.remove("hide"); salvar(`${S.projeto}_3d.png`, b); }, "image/png");
+function quadro3D(){
+  const i = T3.atual ?? 0, r = T3.q[i]; if(!r) return null;
+  const vista = ["frente","3-4","lado","3-4-costas","costas","3-4-costas-b","lado-b","3-4-b"][i];
+  return {w:T3.b.LW, h:T3.b.LH, svg:T3.b.svg + sombra(T3.b, T3.q[0]) + imgQ(T3.b, r, r.cv.toDataURL("image/png")), nome:`${S.projeto}_3d-${vista}`};
 }
 
 /* ---------- export ---------- */
@@ -536,11 +523,11 @@ async function salvar(nome, blob){
   try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); msg(`${nome} gerado. Se não baixou, clique com o botão direito (ou segure) na miniatura abaixo e salve.`); }
   catch(e){ msg("Não deu para baixar aqui. Salve pela miniatura."); }
 }
-$("bSvg").onclick = () => { const r = S.saida==="realista" ? R.ultimo : montar(S); if(!r) return; salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
+const atual = () => S.saida==="realista" ? R.ultimo : S.saida==="3d" ? quadro3D() : montar(S);
+$("bSvg").onclick = () => { const r = atual(); if(!r) return; salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
 $("bPng").onclick = async () => {
-  if(S.saida==="3d"){ exportar3D(); return; }
-  const r = S.saida==="realista" ? R.ultimo : montar(S); if(!r){ msg("Aguarde o mockup terminar de montar."); return; }
-  const [pw,ph] = S.saida==="realista" ? [1080,1350] : tamanhoPng(r);
+  const r = atual(); if(!r){ msg("Aguarde o mockup terminar de montar."); return; }
+  const [pw,ph] = S.saida==="realista"||S.saida==="3d" ? [1080,1350] : tamanhoPng(r);
   if(pw*ph > 16e6){ msg(`Grande demais para o navegador (${pw}×${ph}px). Use 150 dpi ou exporte o SVG.`); return; }
   msg("Gerando PNG…");
   const url = URL.createObjectURL(new Blob([svgDoc(r,false)],{type:"image/svg+xml"}));
