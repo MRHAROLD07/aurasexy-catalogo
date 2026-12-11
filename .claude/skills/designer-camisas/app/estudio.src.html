@@ -1,0 +1,385 @@
+<title>Estúdio de camisas</title>
+<meta name="claude:search" content="Ferramenta para criar estampas de camisa com identidade própria: você preenche nome, cores, símbolo e modelo da peça e a arte aparece na hora. Gera estampa full print, mockup de camiseta, regata, polo, baby look, post para feed e story e grid de coleção, com download em PNG ou SVG. Parecido com um gerador de abadá ou um configurador de camisetas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work tool, com a festa da estampa dentro do quadro
+   IDEA bancada de serigrafia: formulário de pedido à esquerda, peça pendurada à direita
+   PICTURE a arte/mockup gerada ao vivo, grande, no quadro da direita
+   COLOUR fundo branco, tinta quase preta, magenta #E5177E como ação, cinza quente nos painéis
+   TYPE Lilita One (letreiro de abadá) + Montserrat/sistema
+   LAYOUT laptop: controles 380px à esquerda, prévia fixa à direita; celular: prévia em cima, controles embaixo */
+@font-face{font-family:'Lilita One';src:url(data:font/woff2;base64,%%LILITA%%) format('woff2');font-display:swap}
+@font-face{font-family:'Montserrat';font-weight:800;src:url(data:font/woff2;base64,%%MONT%%) format('woff2');font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#151515,#f1f1f1);--mute:light-dark(#62605c,#a9a7a3);--panel:light-dark(#f4f2ef,#1d1d20);--line:light-dark(#dedad4,#34343a);--acc:#E5177E;--acc-ink:#fff;--stage:light-dark(#e9e6e1,#0b0b0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:400px minmax(0,1fr);height:100%}
+.ctl{overflow-y:auto;padding-block:20px 40px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:20px;border-right:1px solid var(--line)}
+h1{font:400 34px/1.05 'Lilita One',system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.grp{margin:0 0 14px;padding:14px;background:var(--panel);border-radius:12px}
+.grp h2{font-size:15px;font-weight:700;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input[type=text],select{width:100%;font:16px system-ui,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{font:600 14px system-ui,sans-serif;padding:9px 12px;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pal{height:40px;border-radius:8px;border:2px solid transparent;cursor:pointer;display:flex;overflow:hidden;padding:0}
+.pal span{flex:1}
+.pal[aria-pressed=true]{border-color:var(--ink)}
+.cores{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.cores input{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.cores small{display:block;text-align:center;font-size:11px;color:var(--mute)}
+.btn{font:700 15px system-ui,sans-serif;padding:12px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn:hover{filter:brightness(.95)}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-top:10px}
+.check input{width:20px;height:20px}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--stage);height:100%;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px max(20px,env(safe-area-inset-right,0px)) 12px 20px;border-bottom:1px solid var(--line);background:var(--bg)}
+.bar .info{margin-right:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.bar .info b{color:var(--ink)}
+.view{position:relative;padding:24px;min-height:0;display:flex;align-items:center;justify-content:center}
+.view svg{position:absolute;inset:24px;width:calc(100% - 48px);height:calc(100% - 48px);filter:drop-shadow(0 10px 24px rgba(0,0,0,.2))}
+.foot{padding:12px 20px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.foot img{height:64px;border-radius:4px;border:1px solid var(--line)}
+.sw{display:inline-flex;gap:3px;vertical-align:middle}
+.sw i{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.logo{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo img{height:40px;width:40px;object-fit:contain;background:var(--bg);border-radius:6px;border:1px solid var(--line)}
+.hide{display:none!important}
+details{margin-top:6px;font-size:13px}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px}
+@media(max-width:860px){.app{display:flex;flex-direction:column;height:auto}.stage{order:-1;position:sticky;top:0;z-index:2;height:auto}.view{height:42svh;padding:12px}.view svg{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}.ctl{border-right:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.bar{padding-inline:16px}.foot{display:none}}
+</style>
+
+<div class="app">
+<form class="ctl" id="f" autocomplete="off">
+  <h1>Estúdio de camisas</h1>
+  <p class="sub">Preencha a identidade, escolha a peça e o formato. A arte muda na hora.</p>
+
+  <section class="grp">
+    <h2>1. O que você quer gerar</h2>
+    <div class="seg" id="saida">
+      <button type="button" data-v="estampa">Estampa</button>
+      <button type="button" data-v="mockup">Mockup</button>
+      <button type="button" data-v="feed">Post feed</button>
+      <button type="button" data-v="story">Story</button>
+      <button type="button" data-v="grid">Coleção</button>
+    </div>
+  </section>
+
+  <section class="grp">
+    <h2>2. Identidade</h2>
+    <label for="projeto">Nome do projeto (nome do arquivo)</label>
+    <input type="text" id="projeto">
+    <div class="row">
+      <div><label for="titulo">Título</label><input type="text" id="titulo" maxlength="18"></div>
+      <div><label for="titulo2">Título 2</label><input type="text" id="titulo2" maxlength="18"></div>
+    </div>
+    <label for="tagline">Frase curta (local, data, lema)</label>
+    <input type="text" id="tagline" maxlength="40">
+    <label for="logo">Símbolo do cliente (logo, mascote, monumento)</label>
+    <div class="logo"><input type="file" id="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp"><img id="logoPrev" class="hide" alt="Símbolo"><button type="button" class="chip hide" id="logoOff">Remover</button></div>
+  </section>
+
+  <section class="grp">
+    <h2>3. Cores</h2>
+    <div class="pals" id="pals"></div>
+    <div class="cores" id="cores"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn" id="variar">Variar padrão</button><button type="button" class="btn" id="girar">Trocar fundo</button></div>
+  </section>
+
+  <section class="grp">
+    <h2>4. Peça</h2>
+    <label for="modelo">Modelo</label>
+    <select id="modelo"><option value="camiseta">Camiseta</option><option value="regata">Regata / abadá</option><option value="polo">Polo</option><option value="babylook">Baby look</option><option value="manga-longa">Manga longa</option><option value="oversized">Oversized</option></select>
+    <label>Aplicação</label>
+    <div class="seg" id="aplic"><button type="button" data-v="full">Full print (sublimação)</button><button type="button" data-v="local">Localizada (DTF/silk)</button></div>
+    <div id="localOpts" class="row">
+      <div><label for="cor">Cor do tecido</label><input type="color" id="cor" style="width:100%;height:42px"></div>
+      <div><label for="area">Área da frente</label><select id="area"><option value="full">Frente toda</option><option value="a4">A4</option><option value="medio">Médio</option><option value="peito">Peito</option></select></div>
+    </div>
+    <label for="costas">Costas</label>
+    <select id="costas"><option value="nao">Não mostrar</option><option value="padrao">Padronagem / lisa (sem título)</option><option value="igual">Igual à frente</option></select>
+  </section>
+
+  <section class="grp" id="apres">
+    <h2>5. Apresentação</h2>
+    <div class="row">
+      <div><label for="fundo">Cor de fundo</label><input type="color" id="fundo" style="width:100%;height:42px"></div>
+      <div><label for="palavra">Palavra gigante no fundo</label><input type="text" id="palavra" maxlength="12"></div>
+    </div>
+    <label for="topo">Título no topo</label><input type="text" id="topo" maxlength="30">
+    <label for="rodape">Rodapé (use · para a 2ª linha)</label><input type="text" id="rodape" maxlength="50">
+    <div id="gridOpts">
+      <label for="rotulos">Rótulos da coleção (separe por vírgula)</label><input type="text" id="rotulos">
+      <label for="marca">Marca d'água</label><input type="text" id="marca" maxlength="20">
+    </div>
+  </section>
+
+  <section class="grp" id="expOpts">
+    <h2>6. Tamanho para impressão</h2>
+    <div class="row">
+      <div><label for="cm">Largura da arte (cm)</label><input type="text" id="cm" inputmode="decimal"></div>
+      <div><label for="dpi">Resolução</label><select id="dpi"><option value="150">150 dpi (sublimação)</option><option value="300">300 dpi (DTF/silk)</option></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="transp"> Fundo transparente (só localizada)</label>
+  </section>
+
+  <details><summary>Comando equivalente na skill</summary><pre id="cmd"></pre></details>
+  <button type="button" class="btn" id="reset" style="margin-top:12px">Recomeçar com o exemplo</button>
+</form>
+
+<section class="stage">
+  <div class="bar">
+    <span class="info" id="info"></span>
+    <button type="button" class="btn" id="bSvg">Baixar SVG</button>
+    <button type="button" class="btn pri" id="bPng">Baixar PNG</button>
+  </div>
+  <div class="view" id="view"></div>
+  <div class="foot" id="foot"><span id="msg">Exemplo carregado. Troque o título e as cores para começar.</span><img id="ultimo" class="hide" alt="Último PNG gerado"></div>
+</section>
+</div>
+
+<script>
+{
+const FONTE = "'Lilita One','Arial Black',Impact,sans-serif";
+const FONTE2 = "Montserrat,'Arial Black',Arial,sans-serif";
+const PALETAS = {
+  neon:["#7B2FF7","#FF2E9A","#19E36B","#FFD400","#FF6A00","#1A0B3D"],
+  vitral:["#1E7BFF","#E8338B","#8A3FFC","#FFC21A","#FFF4DC","#2A1A4A"],
+  junino:["#C2261E","#F28C1B","#FFD23F","#2F9E44","#3B1F6B","#2B0F0A"],
+  fogo:["#F7931E","#C1272D","#FFE14D","#D6336C","#FFFFFF","#5A0F14"],
+  preto:["#111111","#FF6A00","#2EC4F1","#FFD400","#19E36B","#000000"]
+};
+const NOMES_COR = ["Fundo","Cor 1","Cor 2","Cor 3","Cor 4","Escuro"];
+const W = 500, H = 560, CX = 250;
+const SIL = {
+  camiseta:{c:"M170,20 C190,45 310,45 330,20 L420,55 L495,150 L430,195 L405,170 L405,545 L95,545 L95,170 L70,195 L5,150 L80,55 Z",gf:"M170,20 C190,62 310,62 330,20 C310,45 190,45 170,20 Z",gc:"M170,20 C195,34 305,34 330,20 C305,27 195,27 170,20 Z"},
+  regata:{c:"M140,15 L192,15 C205,115 295,115 308,15 L360,15 C362,95 392,145 430,170 L430,545 L70,545 L70,170 C108,145 138,95 140,15 Z",gf:"M192,15 C205,115 295,115 308,15 L300,15 C288,100 212,100 200,15 Z",gc:"M192,15 C210,55 290,55 308,15 L300,15 C285,45 215,45 200,15 Z"},
+  polo:{c:"M170,20 C190,45 310,45 330,20 L420,55 L495,150 L430,195 L405,170 L405,545 L95,545 L95,170 L70,195 L5,150 L80,55 Z",gf:"M170,20 C190,45 310,45 330,20 Z",gc:"M168,14 C195,30 305,30 332,14 L332,30 C305,44 195,44 168,30 Z",polo:true},
+  babylook:{c:"M180,25 C200,48 300,48 320,25 L395,55 L445,120 L400,150 L385,135 C370,220 362,265 378,330 C390,420 400,490 400,545 L100,545 C100,490 110,420 122,330 C138,265 130,220 115,135 L100,150 L55,120 L105,55 Z",gf:"M180,25 C200,66 300,66 320,25 C300,48 200,48 180,25 Z",gc:"M180,25 C205,38 295,38 320,25 C295,31 205,31 180,25 Z"},
+  "manga-longa":{c:"M170,20 C190,45 310,45 330,20 L420,55 C455,140 480,300 495,470 L445,478 C430,340 418,260 405,195 L405,545 L95,545 L95,195 C82,260 70,340 55,478 L5,470 C20,300 45,140 80,55 Z",gf:"M170,20 C190,62 310,62 330,20 C310,45 190,45 170,20 Z",gc:"M170,20 C195,34 305,34 330,20 C305,27 195,27 170,20 Z"},
+  oversized:{c:"M165,20 C188,45 312,45 335,20 L440,45 L500,205 L425,228 L415,195 L420,555 L80,555 L85,195 L75,228 L0,205 L60,45 Z",gf:"M165,20 C188,64 312,64 335,20 C312,45 188,45 165,20 Z",gc:"M165,20 C192,35 308,35 335,20 C308,28 192,28 165,20 Z"}
+};
+const AREAS = {full:[110,100,280,350],a4:[145,100,210,297],medio:[150,100,200,200],peito:[285,110,90,90]};
+const AREA_COSTAS = [110,110,280,380];
+const EXEMPLO = {saida:"feed",projeto:"bloco-alpha-2026",titulo:"ALPHA",titulo2:"FOLIA",tagline:"RECIFE 2026 · 1ª EDIÇÃO",paleta:"neon",cores:PALETAS.neon.slice(),seed:7,modelo:"regata",aplic:"full",cor:"#111111",area:"a4",costas:"nao",fundo:"#19E36B",palavra:"ABADÁ",topo:"BLOCO ALPHA 2026",rodape:"SÁBADO · 14 DE FEVEREIRO",rotulos:"SEXTA, SÁBADO, DOMINGO, SEGUNDA, TERÇA, QUARTA",marca:"PACK ABADÁ",cm:"53",dpi:"150",transp:false,logo:""};
+let S;
+try{ S = Object.assign({}, EXEMPLO, JSON.parse(localStorage.getItem("estudio-camisas")||"{}")); }catch(e){ S = Object.assign({}, EXEMPLO); }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lum = h => { h=h.replace("#",""); if(h.length===3) h=[...h].map(c=>c+c).join(""); const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255); return .2126*r+.7152*g+.0722*b; };
+const rng = seed => { let s = (seed*16807) % 2147483647 || 1; return () => (s = s*16807 % 2147483647) / 2147483647; };
+const f1 = n => n.toFixed(1);
+
+function estrela(cx,cy,r1,r2,n,rot=0){ const p=[]; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=Math.PI*i/n+rot; p.push(f1(cx+r*Math.sin(a))+","+f1(cy-r*Math.cos(a))); } return p.join(" "); }
+function onda(x0,x1,y,amp,passo){ let d=`M${x0},${y}`, x=x0, up=true; while(x<x1){ d+=` Q${x+passo/2},${up?y-amp:y+amp} ${x+passo},${y}`; x+=passo; up=!up; } return d; }
+
+/* modo: "full" (estampa completa) | "padrao" (mangas/costas) | "emblema" (localizada, sem fundo) */
+function arte(o, cores, uid, modo){
+  const [bg,c1,c2,c3,c4,dk] = cores, rnd = rng(o.seed+1), m=[], ct=[];
+  if(modo!=="emblema"){
+    for(let i=0;i<70;i++){ const x=rnd()*CX, y=rnd()*H, c=[c1,c2,c3,c4][Math.floor(rnd()*4)];
+      if(rnd()<.5) m.push(`<circle cx="${x|0}" cy="${y|0}" r="${f1(2+rnd()*3)}" fill="${c}" opacity=".35"/>`);
+      else { const s=5+rnd()*5; m.push(`<path d="M${x|0},${y|0} l${s|0},${(s*1.6)|0} l${-2*s|0},0 Z" fill="${c}" opacity=".3"/>`); } }
+    [c1,c3,c2].forEach((c,i)=>m.push(`<path d="${onda(0,CX,70+i*16,7,22)}" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/>`));
+    let y=150; ["tri","semi","los","tri","semi","tri","los"].forEach((f,i)=>{ const c=[c1,c3,c2,c4][i%4];
+      m.push(f==="tri"?`<path d="M60,${y} l22,44 l-44,0 Z" fill="${c}"/>`:f==="semi"?`<path d="M38,${y+40} a22,22 0 0 1 44,0 Z" fill="${c}"/>`:`<path d="M60,${y} l20,22 l-20,22 l-20,-22 Z" fill="${c}"/>`); y+=56; });
+    for(let k=0;k<5;k++){ const a=(-70+k*35)*Math.PI/180; m.push(`<path d="M125,250 q${Math.round(30*Math.cos(a))},${Math.round(-30+20*Math.sin(a))} ${Math.round(55*Math.cos(a))},${Math.round(10+40*Math.sin(a))}" stroke="${c2}" stroke-width="9" fill="none" stroke-linecap="round"/>`); }
+    m.push(`<path d="M125,250 L118,330" stroke="${c4}" stroke-width="8"/>`);
+    m.push(`<path d="${onda(0,CX,530,10,18)}" stroke="${c4}" stroke-width="7" fill="none"/><path d="${onda(0,CX,548,10,18)}" stroke="${c1}" stroke-width="7" fill="none"/>`);
+  }
+  if(modo!=="padrao"){
+    const my = modo==="emblema" ? 400 : 410;
+    if(o.logo){
+      ct.push(`<polygon points="${estrela(CX,my,132,112,24)}" fill="${c3}"/><circle cx="${CX}" cy="${my}" r="112" fill="${c4}" stroke="${dk}" stroke-width="6"/><circle cx="${CX}" cy="${my}" r="98" fill="none" stroke="${dk}" stroke-width="2" stroke-dasharray="6 6"/><image href="${o.logo}" x="${CX-80}" y="${my-80}" width="160" height="160" preserveAspectRatio="xMidYMid meet"/>`);
+    } else {
+      if(modo!=="emblema") ct.push(`<circle cx="${CX}" cy="${my}" r="128" fill="${dk}" opacity=".25"/>`);
+      ct.push(`<polygon points="${estrela(CX,my,125,92,16)}" fill="${c3}"/><polygon points="${estrela(CX,my,100,70,8,Math.PI/8)}" fill="${c1}"/><circle cx="${CX}" cy="${my}" r="62" fill="${c2}" stroke="${dk}" stroke-width="5"/>`);
+      for(let i=0;i<12;i++){ const a=2*Math.PI*i/12; ct.push(`<circle cx="${f1(CX+44*Math.cos(a))}" cy="${f1(my+44*Math.sin(a))}" r="7" fill="${c4}"/>`); }
+      ct.push(`<circle cx="${CX}" cy="${my}" r="26" fill="${c1}" stroke="${dk}" stroke-width="4"/><polygon points="${estrela(CX,my,18,8,8)}" fill="${c3}"/>`);
+    }
+    const letreiro = (t,y,cor) => { const tam = Math.min(56, Math.floor(560/Math.max(t.length,1))); return `<text x="${CX+4}" y="${y+5}" text-anchor="middle" font-family="${FONTE}" font-size="${tam}" fill="${dk}">${esc(t)}</text><text x="${CX}" y="${y}" text-anchor="middle" font-family="${FONTE}" font-size="${tam}" fill="${cor}" stroke="${dk}" stroke-width="3" paint-order="stroke">${esc(t)}</text>`; };
+    if(modo!=="emblema") ct.push(`<rect x="${CX-150}" y="122" width="300" height="160" rx="26" fill="${dk}" opacity=".35"/>`);
+    if(o.tagline) ct.push(`<text x="${CX}" y="150" text-anchor="middle" font-family="${FONTE2}" font-size="13" font-weight="800" letter-spacing="3" fill="${modo==="emblema"?dk:"#FFFFFF"}">${esc(o.tagline.toUpperCase())}</text>`);
+    if(o.titulo) ct.push(letreiro(o.titulo.toUpperCase(),205,modo==="emblema"?c1:"#FFFFFF"));
+    if(o.titulo2) ct.push(letreiro(o.titulo2.toUpperCase(),262,c3));
+  }
+  const fundo = modo==="emblema" ? "" : `<rect width="${W}" height="${H}" fill="${bg}"/>`;
+  const meio = m.length ? `<g id="${uid}m">${m.join("")}</g><use href="#${uid}m" transform="translate(${W},0) scale(-1,1)"/>` : "";
+  return fundo + meio + ct.join("");
+}
+
+function peca(uid,x,y,e,o,cores,modoArte,costas,leg){
+  const s = SIL[o.modelo], full = o.aplic==="full", cor = full ? cores[0] : o.cor, escuro = lum(cor) < .5;
+  const p = [`<g transform="translate(${f1(x)},${f1(y)}) scale(${e.toFixed(4)})"><defs><clipPath id="k${uid}"><path d="${s.c}"/></clipPath><linearGradient id="v${uid}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".18" stop-color="#000" stop-opacity=".05"/><stop offset=".5" stop-color="#fff" stop-opacity=".07"/><stop offset=".82" stop-color="#000" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>`];
+  p.push(`<path d="${s.c}" transform="translate(0,12)" fill="#000" opacity=".18"/><path d="${s.c}" fill="${cor}"/>`);
+  if(modoArte){
+    if(full) p.push(`<g clip-path="url(#k${uid})">${arte(o,cores,uid+"a",modoArte)}</g>`);
+    else if(modoArte!=="padrao"){ const [ax,ay,aw,ah] = costas ? AREA_COSTAS : AREAS[o.area]; p.push(`<g clip-path="url(#k${uid})"><svg x="${ax}" y="${ay}" width="${aw}" height="${ah}" viewBox="0 100 500 440" preserveAspectRatio="xMidYMin meet">${arte(o,cores,uid+"a","emblema")}</svg></g>`); }
+  }
+  p.push(`<path d="${s.c}" fill="url(#v${uid})"/><g clip-path="url(#k${uid})" fill="none" stroke="#000" stroke-opacity=".10" stroke-width="6"><path d="M150,300 C200,320 250,310 300,330"/><path d="M180,470 C230,455 300,480 350,460"/></g>`);
+  p.push(`<path d="${costas?s.gc:s.gf}" fill="${escuro&&!full?"#fff":"#000"}" opacity=".18"/>`);
+  if(s.polo && !costas){
+    p.push(`<rect x="238" y="40" width="24" height="115" fill="${cor}" stroke="#000" stroke-opacity=".25" stroke-width="2"/>`);
+    [70,100,130].forEach(by=>p.push(`<circle cx="250" cy="${by}" r="5" fill="#f4f4f4" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/>`));
+    p.push(`<path d="M168,14 L250,48 L212,100 L160,40 Z M332,14 L250,48 L288,100 L340,40 Z" fill="${cor}" stroke="#000" stroke-opacity=".3" stroke-width="2"/><path d="M5,150 L70,195 L64,204 L0,160 Z M495,150 L430,195 L436,204 L500,160 Z" fill="#000" opacity=".15"/>`);
+  }
+  if(leg) p.push(`<text x="250" y="594" text-anchor="middle" font-family="${FONTE2}" font-size="16" font-weight="800" letter-spacing="3" fill="${leg.cor}">${esc(leg.t)}</text>`);
+  return p.join("") + "</g>";
+}
+
+function palavraFundo(txt,LW,LH,fundo){
+  if(!txt) return "";
+  const tr = lum(fundo)>.35 ? "#000" : "#fff", t = esc(txt.toUpperCase()), tam = Math.floor(LW/Math.max(txt.length,3)*1.55);
+  let out = ""; for(let y=tam*.85; y<LH+tam; y+=tam*.95) out += `<text x="${LW/2}" y="${y|0}" text-anchor="middle">${t}</text>`;
+  return `<g font-family="${FONTE}" font-size="${tam}" fill="none" stroke="${tr}" stroke-opacity=".16" stroke-width="5">${out}</g>`;
+}
+
+function textos(LW,LH,k,o,corTxt){
+  let s = o.topo ? `<text x="${LW/2}" y="${(70*k)|0}" text-anchor="middle" font-family="${FONTE}" font-size="${(46*k)|0}" fill="${corTxt}">${esc(o.topo)}</text>` : "";
+  if(o.rodape){ const p = o.rodape.split("·").map(x=>x.trim());
+    s += `<text x="${LW/2}" y="${(LH-110*k)|0}" text-anchor="middle" font-family="${FONTE}" font-size="${(78*k)|0}" fill="${corTxt}">${esc(p[0])}</text>`;
+    if(p.length>1) s += `<text x="${LW/2}" y="${(LH-62*k)|0}" text-anchor="middle" font-family="${FONTE2}" font-size="${(28*k)|0}" font-weight="800" letter-spacing="${(6*k)|0}" fill="${corTxt}">${esc(p.slice(1).join(" · "))}</text>`; }
+  return s;
+}
+
+function montar(o){
+  const cores = o.cores, n = o.costas==="nao" ? 1 : 2;
+  const artC = o.costas==="padrao" ? "padrao" : "full";
+  if(o.saida==="estampa"){
+    const transp = o.transp && o.aplic==="local";
+    const corpo = o.aplic==="local" ? (transp?"":`<rect width="${W}" height="${H}" fill="${o.cor}"/>`)+arte(o,cores,"e","emblema") : arte(o,cores,"e","full");
+    return {w:W,h:H,svg:corpo,nome:`${o.projeto}_estampa`};
+  }
+  if(o.saida==="grid") return grade(o);
+  let LW, LH, e;
+  if(o.saida==="mockup"){ e=1; LW=60+n*560; LH=90+H+50+(o.rodape?150:20); }
+  else { [LW,LH] = o.saida==="feed" ? [1080,1350] : [1080,1920]; e = Math.min((LW-80)/(n*W+(n-1)*40), LH*.62/H); }
+  const pw = W*e, tot = n*pw+(n-1)*40*e, x0 = (LW-tot)/2, y0 = o.saida==="mockup" ? 90 : (LH-H*e)/2 - LH*.02, k = LW/1080;
+  const corTxt = lum(o.fundo)>.55 ? "#1a1a1a" : "#ffffff", legCor = lum(o.fundo)>.55 ? "#00000099" : "#ffffffcc";
+  let s = `<rect width="100%" height="100%" fill="${o.fundo}"/>` + palavraFundo(o.palavra,LW,LH,o.fundo);
+  if(o.saida!=="mockup"){ const cy=(y0+H*e*.48)|0; s += `<circle cx="${LW/2}" cy="${cy}" r="${(Math.min(LW,LH)*.4)|0}" fill="#fff" opacity=".10"/><circle cx="${LW/2}" cy="${cy}" r="${(Math.min(LW,LH)*.3)|0}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="${(10*k)|0}" stroke-dasharray="${(30*k)|0} ${(18*k)|0}"/>`; }
+  s += textos(LW,LH,k,o,corTxt);
+  s += peca("f",x0,y0,e,o,cores,"full",false,n>1?{t:"FRENTE",cor:legCor}:null);
+  if(n>1) s += peca("c",x0+pw+40*e,y0,e,o,cores,artC,true,{t:"COSTAS",cor:legCor});
+  return {w:LW,h:LH,svg:s,nome:`${o.projeto}_${o.saida}`};
+}
+
+function grade(o){
+  const rot = o.rotulos.split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);
+  const N = Math.max(rot.length,1), cols = N<=4 ? 2 : 3, rows = Math.ceil(N/cols);
+  const LW = 1080, LH = 1350, top = 190, gap = 18, mx = 40, tw = (LW-2*mx-(cols-1)*gap)/cols, th = (LH-top-40-(rows-1)*gap)/rows;
+  const corTxt = lum(o.fundo)>.55 ? "#1a1a1a" : "#ffffff";
+  let s = `<rect width="100%" height="100%" fill="${o.fundo}"/>`;
+  if(o.marca){ const ws = o.marca.toUpperCase().split(/\s+/); s += `<g transform="rotate(-10 540 675)" font-family="${FONTE}" font-size="260" fill="${corTxt}" opacity=".13">` + ws.map((w,i)=>`<text x="-20" y="${520+i*240}">${esc(w)}</text>`).join("") + `</g>`; }
+  s += `<text x="${LW/2}" y="88" text-anchor="middle" font-family="${FONTE}" font-size="60" fill="${corTxt}">${esc(o.topo||o.titulo)}</text>`;
+  if(o.tagline) s += `<text x="${LW/2}" y="138" text-anchor="middle" font-family="${FONTE2}" font-size="24" font-weight="800" letter-spacing="5" fill="${corTxt}">${esc(o.tagline.toUpperCase())}</text>`;
+  const base = o.cores.slice(0,5), dk = o.cores[5];
+  rot.forEach((r,i)=>{
+    const c = i%cols, l = Math.floor(i/cols), x = mx+c*(tw+gap), y = top+l*(th+gap);
+    const cs = base.slice(i%5).concat(base.slice(0,i%5)).concat([dk]);
+    const e = Math.min((tw-30)/W, (th-60)/(H+10));
+    s += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(tw)}" height="${f1(th)}" rx="18" fill="${cs[1]}"/>`;
+    s += peca("g"+i, x+(tw-W*e)/2, y+12, e, o, cs, "full", false, null);
+    s += `<text x="${f1(x+tw/2)}" y="${f1(y+th-16)}" text-anchor="middle" font-family="${FONTE}" font-size="${Math.min(34,(tw/Math.max(r.length,4)*1.4)|0)}" fill="${lum(cs[1])>.55?"#1a1a1a":"#fff"}">${esc(r.toUpperCase())}</text>`;
+  });
+  return {w:LW,h:LH,svg:s,nome:`${o.projeto}_colecao`};
+}
+
+let FONT_CSS = "";
+document.fonts && document.fonts.ready.then(()=>render());
+function svgDoc(r, prev){
+  const st = prev ? "" : `<style>${FONT_CSS}</style>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${r.w}" height="${r.h}" viewBox="0 0 ${r.w} ${r.h}">${st}${r.svg}</svg>`;
+}
+
+/* ---------- UI ---------- */
+function segs(id,key){ $(id).querySelectorAll("button").forEach(b=>{ b.setAttribute("aria-pressed", String(S[key]===b.dataset.v)); b.onclick=()=>{ S[key]=b.dataset.v; sync(); }; }); }
+const campos = ["projeto","titulo","titulo2","tagline","modelo","cor","area","costas","fundo","palavra","topo","rodape","rotulos","marca","cm","dpi"];
+function preencher(){
+  campos.forEach(k=>{ $(k).value = S[k]; });
+  $("transp").checked = !!S.transp;
+  $("pals").innerHTML = Object.entries(PALETAS).map(([n,c])=>`<button type="button" class="pal" data-p="${n}" aria-label="Paleta ${n}" title="${n}">${c.slice(0,5).map(x=>`<span style="background:${x}"></span>`).join("")}</button>`).join("");
+  $("pals").querySelectorAll(".pal").forEach(b=>b.onclick=()=>{ S.paleta=b.dataset.p; S.cores=PALETAS[b.dataset.p].slice(); preencher(); sync(); });
+  $("cores").innerHTML = S.cores.map((c,i)=>`<div><input type="color" id="c${i}" value="${c}" aria-label="${NOMES_COR[i]}"><small>${NOMES_COR[i]}</small></div>`).join("");
+  S.cores.forEach((c,i)=>$("c"+i).oninput=e=>{ S.cores[i]=e.target.value; S.paleta=""; sync(); });
+  logoUI();
+}
+function logoUI(){ $("logoPrev").hidden = false; $("logoPrev").classList.toggle("hide",!S.logo); $("logoOff").classList.toggle("hide",!S.logo); if(S.logo) $("logoPrev").src = S.logo; }
+function sync(){
+  segs("saida","saida"); segs("aplic","aplic");
+  $("pals").querySelectorAll(".pal").forEach(b=>b.setAttribute("aria-pressed",String(S.paleta===b.dataset.p)));
+  const sd = S.saida;
+  $("apres").classList.toggle("hide", sd==="estampa");
+  $("gridOpts").classList.toggle("hide", sd!=="grid");
+  $("expOpts").classList.toggle("hide", sd!=="estampa");
+  $("localOpts").classList.toggle("hide", S.aplic!=="local");
+  $("costas").disabled = sd==="grid" || sd==="estampa";
+  render();
+  try{ const c = Object.assign({},S); if(c.logo && c.logo.length>1500000) c.logo=""; localStorage.setItem("estudio-camisas", JSON.stringify(c)); }catch(e){}
+}
+function tamanhoPng(r){
+  if(S.saida!=="estampa"){ const k = S.saida==="mockup" ? 2 : 1; return [r.w*k, r.h*k]; }
+  const cm = parseFloat(String(S.cm).replace(",", ".")) || 28, dpi = +S.dpi, px = Math.round(cm/2.54*dpi);
+  return [px, Math.round(px*H/W)];
+}
+function render(){
+  const r = montar(S);
+  $("view").innerHTML = svgDoc(r,true);
+  const [pw,ph] = tamanhoPng(r);
+  const det = S.saida==="estampa" ? ` · ${S.cm} × ${(parseFloat(String(S.cm).replace(",","."))*H/W||0).toFixed(1)} cm` : "";
+  $("info").innerHTML = `<b>${esc(r.nome)}</b> · PNG ${pw}×${ph}px${esc(det)}`;
+  const cmd = [];
+  cmd.push(`python3 scripts/gerar_estampa_festiva.py --titulo "${S.titulo}"${S.titulo2?` --titulo2 "${S.titulo2}"`:""}${S.tagline?` --tagline "${S.tagline}"`:""} --cores "${S.cores.join(",")}"${S.logo?" --protagonista simbolo.png":""} --seed ${S.seed} --padrao-saida manga.svg --saida estampa.svg`);
+  if(S.saida!=="estampa"&&S.saida!=="grid") cmd.push(`python3 scripts/mockup_camisa.py --arte estampa.svg${S.costas==="padrao"?" --costas manga.svg":S.costas==="igual"?" --costas estampa.svg":""} --modelo ${S.modelo}${S.aplic==="full"?" --fullprint":` --cor "${S.cor}" --area ${S.area}`} --fundo "${S.fundo}"${S.palavra?` --fundo-texto "${S.palavra}"`:""}${S.topo?` --titulo "${S.topo}"`:""}${S.rodape?` --rodape "${S.rodape}"`:""} --formato ${S.saida==="mockup"?"livre":S.saida} --saida ${r.nome}.svg`);
+  $("cmd").textContent = cmd.join("\n\n");
+}
+
+/* ---------- export ---------- */
+const dlP = (window.claude && window.claude.use) ? window.claude.use("downloads").catch(()=>null) : Promise.resolve(null);
+const msg = t => { $("msg").textContent = t; };
+async function salvar(nome, blob){
+  const dl = await dlP;
+  if(dl){ try{ await dl.save({filename:nome, data:blob}); msg(`${nome} pronto.`); return; }
+    catch(e){ if(e && e.code==="declined"){ msg("Download cancelado."); return; } if(e && e.code==="rate_limited"){ msg("Aguarde um instante e tente de novo."); return; } } }
+  try{ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); msg(`${nome} gerado. Se não baixou, clique com o botão direito (ou segure) na miniatura abaixo e salve.`); }
+  catch(e){ msg("Não deu para baixar aqui. Salve pela miniatura."); }
+}
+$("bSvg").onclick = () => { const r = montar(S); salvar(r.nome+".svg", new Blob([svgDoc(r,false)],{type:"image/svg+xml"})); };
+$("bPng").onclick = async () => {
+  const r = montar(S), [pw,ph] = tamanhoPng(r);
+  if(pw*ph > 16e6){ msg(`Grande demais para o navegador (${pw}×${ph}px). Use 150 dpi ou exporte o SVG.`); return; }
+  msg("Gerando PNG…");
+  const url = URL.createObjectURL(new Blob([svgDoc(r,false)],{type:"image/svg+xml"}));
+  const img = new Image(); img.src = url;
+  try{ await img.decode(); }catch(e){ msg("Falha ao desenhar a arte. Tente o SVG."); return; }
+  await new Promise(ok=>setTimeout(ok,150));
+  const cv = document.createElement("canvas"); cv.width = pw; cv.height = ph;
+  cv.getContext("2d").drawImage(img,0,0,pw,ph);
+  URL.revokeObjectURL(url);
+  cv.toBlob(b=>{ if(!b){ msg("O navegador não conseguiu gerar esse tamanho."); return; }
+    $("ultimo").src = URL.createObjectURL(b); $("ultimo").classList.remove("hide");
+    salvar(r.nome+".png", b); }, "image/png");
+};
+
+/* ---------- eventos ---------- */
+campos.forEach(k=>$(k).addEventListener("input",e=>{ S[k]=e.target.value; if(k==="projeto") S.projeto = S.projeto.replace(/[^\w\-]+/g,"-"); sync(); }));
+$("transp").onchange = e => { S.transp = e.target.checked; sync(); };
+$("variar").onclick = () => { S.seed = (S.seed % 997) + 13; sync(); };
+$("girar").onclick = () => { const c = S.cores; S.cores = [c[1],c[2],c[3],c[4],c[0],c[5]]; S.paleta=""; preencher(); sync(); };
+$("logo").onchange = e => { const f = e.target.files[0]; if(!f) return; const rd = new FileReader(); rd.onload = () => { S.logo = rd.result; logoUI(); sync(); }; rd.readAsDataURL(f); };
+$("logoOff").onclick = () => { S.logo = ""; $("logo").value = ""; logoUI(); sync(); };
+$("reset").onclick = () => { S = Object.assign({}, EXEMPLO, {cores:PALETAS.neon.slice()}); preencher(); sync(); msg("Exemplo restaurado."); };
+$("f").addEventListener("submit", e => e.preventDefault());
+FONT_CSS = "@font-face{font-family:'Lilita One';src:url(data:font/woff2;base64,%%LILITA%%) format('woff2')}@font-face{font-family:'Montserrat';font-weight:800;src:url(data:font/woff2;base64,%%MONT%%) format('woff2')}";
+preencher(); sync();
+}
+</script>

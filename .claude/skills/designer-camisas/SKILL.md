@@ -120,6 +120,13 @@ Cada arquivo traz arte com 3 cm de sangria, linha de corte magenta (camada `cort
 
 Use `references/precificacao.md`. Apresente 3 pacotes (o do meio é o alvo) e sugira upsells ligados à identidade: sistema de peças, versões por público, padronagem da marca, posts de lançamento, edição comemorativa.
 
+## Interface visual (Estúdio de camisas)
+
+`app/estudio-camisas.html` é um app de uma página: formulário (identidade, cores, símbolo, modelo, aplicação, apresentação) com prévia ao vivo e download em PNG/SVG. Formatos: estampa (PNG em cm + dpi), mockup frente/costas, post feed 1080x1350, story 1080x1920 e grid de coleção. Abre direto no navegador, sem instalar nada; as fontes já vão embutidas.
+- Use para briefing ao vivo com o cliente ou para gerar variações rápidas; refine o final com os scripts.
+- O painel "Comando equivalente na skill" mostra os comandos dos scripts com os mesmos parâmetros.
+- Para editar: altere `app/estudio.src.html` e rode `python3 app/montar.py` (embute as fontes de `app/fontes/`).
+
 ## Entregáveis (checklist final)
 - [ ] Mapa de identidade + 3 palavras-chave
 - [ ] 3 conceitos
